@@ -1,0 +1,20 @@
+# environment
+venv/
+.env
+
+# terraform
+.terraform
+*.tfvars
+*.tfstate
+*.lock.hcl
+*tfstate.backup
+
+# testing
+.pytest_cache
+__pycache__
+/coverage
+.coverage
+
+.DS_Store
+weekly_report/diagrams
+Weekly_Report.pdf
