@@ -45,14 +45,13 @@ class StatsRetriever():
             num_games = cur.fetchone()['count']
             return num_games
 
-    def total_num_games_released(self) -> int:
+    def total_num_games_released(self) ->int:
         """Returns the total number of games released this week (including duplicates)."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT count(name)
-                        FROM game AS g
-                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s
-                        """, (self.website_ids,))
+            cur.execute("""SELECT count(g.name)
+                          FROM game AS g
+                          WHERE release_date >= CURRENT_DATE - INTERVAL '7 days'
+                          AND release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
             num_games = cur.fetchone()['count']
             return num_games
 
