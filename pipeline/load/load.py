@@ -67,17 +67,6 @@ def input_game_dev_get_dev_id(input_game: list, conn: connection) -> int:
     developer table. If not, we input it into the developer table.
     Returns the developer_id entry from the given developer name."""
 
-    with conn.cursor() as cur:
-
-        developer_id_match = get_dev_id(input_game, cur)
-
-        if developer_id_match is None:
-
-            cur.execute("""INSERT INTO developer (developer_name)
-                    VALUES (%s)""", (input_game[3],))
-
-            developer_id_match = get_dev_id(input_game, cur)
-
     conn.commit()
 
     return developer_id_match['developer_id']
