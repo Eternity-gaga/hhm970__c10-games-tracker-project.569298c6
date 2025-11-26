@@ -116,24 +116,21 @@ def input_game_pub_get_pub_id(input_game: list, conn: connection) -> int:
     return publisher_id_match['publisher_id']
 
 
-def input_game_into_db(game_data: list[list], conn: connection) -> None:
+def input_game_into_db(game_data: list[list], conn: connection) ->None:
     """Given our game data, we insert each row into the game table, excluding
     the platforms and tags. We convert developer name and publisher name into
     their respective ids."""
-
     with conn.cursor() as cur:
         for game in game_data:
-
-            if game[3] is not None:
-                game[3] = input_game_dev_get_dev_id(game, conn)
-            if game[4] is not None:
-                game[4] = input_game_pub_get_pub_id(game, conn)
-
-            cur.execute(
-                """INSERT INTO game (name, description, price, developer_id, 
-                publisher_id, release_date, rating, website_id)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""", (game[:8]))
-
+            developer_id = input_game_dev_get_dev_id(game, conn)
+            publisher_id = input_game_pub_get_pub_id(game, conn)
+            
+            cur.execute("""INSERT INTO game 
+                        (name, description, price, developer_id, publisher_id, 
+                        release_date, rating, website_id)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                        (game[0], game[1], game[2], developer_id, publisher_id,
+                         game[5], game[6], game[7]))
     conn.commit()
 
 
