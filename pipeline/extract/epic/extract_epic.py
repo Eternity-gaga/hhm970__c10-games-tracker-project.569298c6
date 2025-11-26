@@ -57,7 +57,7 @@ def get_game_description(game_obj: dict) -> str:
 
 def get_game_description(game_obj: dict) -> str:
     """Returns game description from game json object."""
-    return game_obj['description']
+    return game_obj.get('description', '')
 
 
 def get_tags(game_obj: dict) -> list[str]:
