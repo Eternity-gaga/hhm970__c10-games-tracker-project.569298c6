@@ -82,10 +82,10 @@ class StatsRetriever():
                 chart.save('diagrams/chart_sum.png')
             elif len(self.website_ids) == 2:
                 chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                    f'diagrams/chart_{self.website_ids[0]}.png')
             else:
                 chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
+                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
