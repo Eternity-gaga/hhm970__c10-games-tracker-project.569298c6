@@ -366,7 +366,6 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
 
     canvas_obj.drawImage(f'diagrams/tags_pie_chart_{website_id}.png',
                          x=300, y=240, width=280, height=180)
-    x = 300
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 320, 'Top 3 Publishers:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
