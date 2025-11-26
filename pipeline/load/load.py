@@ -28,13 +28,17 @@ def get_db_connection(config) -> connection:
     )
 
 
-def format_release_date_dt(game_data: list[list]) -> list[list]:
+def format_release_date_dt(game_data: list[list]) ->list[list]:
     """Given our game data, we format the release date as a datetime object."""
-
+    """TODO: Implement this function"""
     for game in game_data:
-        release_date = game[5]
-        game[5] = datetime.strptime(release_date, "%Y-%m-%d %H:%M:%S")
-
+        if game[5]:  # Check if release date exists
+            try:
+                # Convert string to datetime object
+                game[5] = datetime.strptime(game[5], "%Y-%m-%d")
+            except ValueError:
+                # Handle potential invalid date formats
+                game[5] = None
     return game_data
 
 
