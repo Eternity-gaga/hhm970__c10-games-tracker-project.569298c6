@@ -164,15 +164,14 @@ def grab_all_games_details(all_web_containers: BeautifulSoup) -> list[list]:
     return final_list
 
 
-def handler(event: dict = None, context=None) -> list[list]:
+def handler(event: dict=None, context=None) ->list[list]:
     """Collects the required data for each game and then returns a
     list of lists of this data."""
-    res = req.get(ENV["BASE_URL"], timeout=10)
-    soup = BeautifulSoup(res.text, features="html.parser")
-
-    all_containers = soup.find_all(
-        'a', class_="search_result_row")
-
+    """TODO: Implement this function"""
+    url = "https://store.steampowered.com/search/?sort_by=Released_DESC"
+    response = req.get(url, timeout=10)
+    soup = BeautifulSoup(response.text, features="html.parser")
+    all_containers = soup.find_all('a', class_='search_result_row')
     return grab_all_games_details(all_containers)
 
 
