@@ -81,7 +81,7 @@ def get_publisher(game_obj: dict) -> str:
 
 def get_price(game_obj: dict) -> float:
     """Returns price from game json object."""
-    return game_obj['currentPrice']/100
+    return game_obj['currentPrice']
 
 
 def get_release_date(game_obj: dict):
