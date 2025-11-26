@@ -72,12 +72,17 @@ def get_tags(game_soup: BeautifulSoup) -> list:
     return [t.text for t in tags]
 
 
-def get_price(game_dict: dict) -> float:
-    '''Returns the current price of the game as a float.'''
-    try:
-        return float(game_dict['offers']['price'])
-    except:
-        return 0
+def get_price(game_dict: dict) ->float:
+    """Returns the current price of the game as a float."""
+    """TODO: Implement this function"""
+    if 'offers' not in game_dict:
+        return None
+    offer = game_dict['offers']
+    if isinstance(offer, list):
+        offer = offer[0]
+    if 'price' not in offer:
+        return None
+    return float(offer['price'])
 
 
 def get_rating(game_dict: dict) -> float:
@@ -93,17 +98,15 @@ def get_release_date(game_dict: dict) -> datetime:
     return datetime.strptime(game_dict['releaseDate'][:-6], '%Y-%m-%dT%H:%M:%S')
 
 
-def get_platform_ids(platform_str: list) -> list:
-    '''Returns a list of platform IDs given a
-    list of playable platforms.'''
-    id_list = []
-    if 'windows' in platform_str:
-        id_list.append(1)
-    if 'osx' in platform_str:
-        id_list.append(2)
-    if 'linux' in platform_str:
-        id_list.append(3)
-    return id_list
+def get_platform_ids(platform_str: list) ->list:
+    """Returns a list of platform IDs given a
+    list of playable platforms."""
+    platform_map = {
+        'windows': 1,
+        'mac': 2,
+        'linux': 3
+    }
+    return [platform_map[platform.lower()] for platform in platform_str if platform.lower() in platform_map]
 
 
 def get_title(game_soup_small: BeautifulSoup) -> str:
