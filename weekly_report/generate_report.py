@@ -110,7 +110,6 @@ class StatsRetriever():
                          AND g.release_date <= CURRENT_DATE 
                         AND g.website_id IN %s GROUP BY w.website_name ;""", (self.website_ids,))
             games = cur.fetchall()
-            games = pd.DataFrame(games)
             pie_chart = alt.Chart(games, title='Website-game ratio').mark_arc().encode(
                 theta="num_games",
                 color=alt.Color('website_name', scale=alt.Scale(scheme='set2'))
