@@ -38,7 +38,7 @@ def get_detail_links(game_soup: BeautifulSoup) -> list:
     '''Returns a list of detail link class objects for a given
     game soup.'''
     return game_soup.find_all(
-        'a', class_='details__link')
+        'a', class_='details__link', href=True)
 
 
 def get_game_data_json(game_soup: BeautifulSoup) -> dict:
@@ -108,8 +108,10 @@ def get_platform_ids(platform_str: list) -> list:
 
 def get_title(game_soup_small: BeautifulSoup) -> str:
     '''Returns a string of the game's name.'''
-    return game_soup_small.find(
-        'div', class_='product-tile__title')['title']
+    element = game_soup_small.find('div', class_='product-tile__title')
+    if element:
+        return element.get('title', '')
+    return ''
 
 
 def get_description(game_soup: BeautifulSoup) -> str:
