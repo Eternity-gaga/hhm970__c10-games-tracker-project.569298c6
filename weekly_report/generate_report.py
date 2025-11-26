@@ -62,7 +62,7 @@ class StatsRetriever():
             cur.execute("""SELECT count(g.name), g.release_date
                             FROM game AS g
                             WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                            AND g.release_date <= CURRENT_DATE AND g.website_id IN %s GROUP BY g.release_date;
+                            AND g.release_date < CURRENT_DATE AND g.website_id IN %s GROUP BY g.release_date;
                             """, (self.website_ids,))
             games = cur.fetchall()
             games = pd.DataFrame(games)
