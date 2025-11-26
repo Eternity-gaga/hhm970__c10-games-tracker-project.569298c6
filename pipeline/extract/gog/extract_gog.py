@@ -96,7 +96,6 @@ def get_release_date(game_dict: dict) -> datetime:
 def get_platform_ids(platform_str: list) -> list:
     '''Returns a list of platform IDs given a
     list of playable platforms.'''
-    id_list = []
     if 'windows' in platform_str:
         id_list.append(1)
     if 'osx' in platform_str:
