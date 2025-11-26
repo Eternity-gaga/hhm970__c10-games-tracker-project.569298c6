@@ -137,22 +137,18 @@ def input_game_into_db(game_data: list[list], conn: connection) -> None:
     conn.commit()
 
 
-def input_game_plat_into_db(game_data: list[list], conn: connection) -> None:
+def input_game_plat_into_db(game_data: list[list], conn: connection) ->None:
     """For each game in our input data, we input all of its supported platforms
     into the platform_assignment table."""
-
     with conn.cursor() as cur:
         for game in game_data:
-
             game_id = get_game_id_from_inputted_game(game, cur)
-
-            game_plat_list = game[-1]
-
-            for plat in game_plat_list:
-                cur.execute(
-                    """INSERT INTO platform_assignment (platform_id, game_id)
-                VALUES (%s, %s)""", (plat, game_id))
-
+            platforms = game[-1]  # Last element is platform list
+            
+            for platform_id in platforms:
+                cur.execute("""INSERT INTO platform_assignment (game_id, platform_id)
+                            VALUES (%s, %s)""", (game_id, platform_id))
+    
     conn.commit()
 
 
