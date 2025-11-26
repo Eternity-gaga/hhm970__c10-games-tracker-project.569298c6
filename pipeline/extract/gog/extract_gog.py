@@ -60,8 +60,6 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     '''Returns a string of the publisher's name,
     given a game soup.'''
     publishers = [t.text for t in links if 'games?publishers=' in t['href']]
-    if len(publishers) > 0:
-        return publishers[0]
     return None
 
 
@@ -96,7 +94,6 @@ def get_release_date(game_dict: dict) -> datetime:
 def get_platform_ids(platform_str: list) -> list:
     '''Returns a list of platform IDs given a
     list of playable platforms.'''
-    id_list = []
     if 'windows' in platform_str:
         id_list.append(1)
     if 'osx' in platform_str:
@@ -161,18 +158,12 @@ def search_pages_last_day() -> list:
     list of lists of games released less than 24 hours
     ago.'''
     load_dotenv()
-    counter = 1
     games_from_page = req.get(
         f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
     page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
-    game_data_list = get_games_from_page(games_soup)
-    more_pages = True
     while more_pages:
         sleep(1)
         counter += 1
-        games_from_page = req.get(
-            f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
         page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
         games_soup = page_soup.findAll(
             'product-tile', class_='ng-star-inserted')
@@ -185,10 +176,9 @@ def search_pages_last_day() -> list:
     return game_data_list
 
 
-def handler(event: dict = None, context=None) -> list[list]:
+def handler(event: dict=None, context=None) ->list[list]:
     """Collects the required data for each game and then returns a
     list of lists of this data."""
-
     return search_pages_last_day()
 
 
