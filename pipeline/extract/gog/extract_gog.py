@@ -21,8 +21,7 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
 
     filtered_script = [
         t.text.strip() for t in scripts if PLATFORM_TITLE in str(t)][0]
-    script_dict = [l.split(' = ')
-                   for l in filtered_script.split(';')]
+    script_dict = filtered_script.split(' = ')
     script_dict = [l for l in script_dict if len(l) == 2]
     script_dict = {l[0].strip(): l[1] for l in script_dict}
     return list(json.loads(script_dict[PLATFORM_TITLE]).keys())
@@ -61,7 +60,7 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     given a game soup.'''
     publishers = [t.text for t in links if 'games?publishers=' in t['href']]
     if len(publishers) > 0:
-        return publishers[0]
+        return publishers[-1]
     return None
 
 
@@ -89,8 +88,14 @@ def get_rating(game_dict: dict) -> float:
 
 
 def get_release_date(game_dict: dict) -> datetime:
-    '''Returns a datetime object of the release day.'''
-    return datetime.strptime(game_dict['releaseDate'][:-6], '%Y-%m-%dT%H:%M:%S')
+    """Returns a datetime object of the release day."""
+    try:
+        date_str = game_dict.get('datePublished')
+        if date_str:
+            return datetime.strptime(date_str, '%Y-%m-%d')
+        return None
+    except (ValueError, TypeError):
+        return None
 
 
 def get_platform_ids(platform_str: list) -> list:
