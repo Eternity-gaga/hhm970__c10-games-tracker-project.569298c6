@@ -121,7 +121,7 @@ def get_game_details(game_obj: dict) -> list:
     publisher = get_publisher(game_obj)
     price = get_price(game_obj)
     release_date = get_release_date(game_obj)
-    return [title, description, price, developer, publisher,
+    return [title, description, price, publisher, developer,
             release_date, None, 3, tags, platform_ids]
 
 
