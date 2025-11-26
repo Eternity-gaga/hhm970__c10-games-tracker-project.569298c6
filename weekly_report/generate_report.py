@@ -168,8 +168,8 @@ class StatsRetriever():
                         AND g.release_date <= CURRENT_DATE AND g.website_id IN %s)
                         GROUP BY p.platform_name ORDER BY count(*) DESC LIMIT 1;
                         """, (self.website_ids,))
-            platform = cur.fetchone()['platform_name']
-            return platform
+            platform = cur.fetchone()
+            return platform['platform_name']
 
     def average_rating(self) -> float:
         """Returns the average rating of this weeks games."""
