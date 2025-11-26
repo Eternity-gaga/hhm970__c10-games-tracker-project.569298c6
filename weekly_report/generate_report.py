@@ -102,19 +102,20 @@ class StatsRetriever():
     def num_games_per_website(self):
         """Returns a pie chart of the number of games released according to website."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT w.website_name, count(*) AS num_games
-                         FROM game as g
-                         LEFT JOIN website AS w
-                        ON (g.website_id = w.website_id)
-                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                         AND g.release_date <= CURRENT_DATE 
-                        AND g.website_id IN %s GROUP BY w.website_name ;""", (self.website_ids,))
-            games = cur.fetchall()
-            games = pd.DataFrame(games)
-            pie_chart = alt.Chart(games, title='Website-game ratio').mark_arc().encode(
-                theta="num_games",
+            cur.execute("""SELECT w.website_name, count(g.name) as count
+                        FROM game AS g
+                        INNER JOIN website AS w ON g.website_id = w.website_id
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s
+                        GROUP BY w.website_name;""", (self.website_ids,))
+            websites = cur.fetchall()
+            websites = pd.DataFrame(websites)
+        
+            pie_chart = alt.Chart(websites, title='Games per website').mark_arc().encode(
+                theta="count",
                 color=alt.Color('website_name', scale=alt.Scale(scheme='set2'))
             )
+        
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/pie_chart_sum.png')
             elif len(self.website_ids) == 2:
@@ -346,7 +347,7 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 580, 'Top 5 Tags:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    x = 560
+    x = 540
     for tag in website_stats_retriever.top_five_tags():
         canvas_obj.drawString(50, x, f'- {tag}')
         x -= 20
@@ -382,7 +383,7 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
     for developer in website_stats_retriever.top_three_developers():
         canvas_obj.drawString(50, x, f'- {developer}')
         x -= 20
-    canvas_obj.setFillColorRGB(0.6, 0.70, 30.0)
+    canvas_obj.setFillColorRGB(0.6, 0.70, 31.0)
     canvas_obj.drawString(300, 20, f'{canvas_obj.getPageNumber()}')
 
 
