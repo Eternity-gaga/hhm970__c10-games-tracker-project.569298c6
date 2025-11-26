@@ -72,12 +72,17 @@ def get_tags(game_soup: BeautifulSoup) -> list:
     return [t.text for t in tags]
 
 
-def get_price(game_dict: dict) -> float:
-    '''Returns the current price of the game as a float.'''
-    try:
-        return float(game_dict['offers']['price'])
-    except:
-        return 0
+def get_price(game_dict: dict) ->float:
+    """Returns the current price of the game as a float."""
+    """TODO: Implement this function"""
+    if 'offers' not in game_dict:
+        return None
+    offer = game_dict['offers']
+    if isinstance(offer, list):
+        offer = offer[0]
+    if 'price' not in offer:
+        return None
+    return float(offer['price'])
 
 
 def get_rating(game_dict: dict) -> float:
@@ -112,11 +117,14 @@ def get_title(game_soup_small: BeautifulSoup) -> str:
         'div', class_='product-tile__title')['title']
 
 
-def get_description(game_soup: BeautifulSoup) -> str:
-    '''Returns a string description about the game.'''
-    description_soup = game_soup.find(
-        'div', class_='description')
-    return description_soup.text.strip()
+def get_description(game_soup: BeautifulSoup) ->str:
+    """Returns a string description about the game."""
+    description_div = game_soup.find('div', class_='description')
+    if description_div:
+        # Get all text content and clean it up
+        description = description_div.get_text(separator=' ', strip=True)
+        return description
+    return ""
 
 
 def get_game_details(game: BeautifulSoup) -> list:
