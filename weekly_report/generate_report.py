@@ -39,8 +39,8 @@ class StatsRetriever():
         with self.conn.cursor() as cur:
             cur.execute("""SELECT count(distinct g.name)
                             FROM game AS g
-                            WHERE release_date >= CURRENT_DATE - INTERVAL '7 days'
-                            AND release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
+                            WHERE release_date = CURRENT_DATE - INTERVAL '7 days'
+                            AND g.website_id IN %s;""", (self.website_ids,))
 
             num_games = cur.fetchone()['count']
             return num_games
