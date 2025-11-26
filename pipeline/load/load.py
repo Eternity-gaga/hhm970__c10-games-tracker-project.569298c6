@@ -146,7 +146,7 @@ def input_game_plat_into_db(game_data: list[list], conn: connection) -> None:
 
             game_id = get_game_id_from_inputted_game(game, cur)
 
-            game_plat_list = game[-1]
+            game_plat_list = game[-2]
 
             for plat in game_plat_list:
                 cur.execute(
