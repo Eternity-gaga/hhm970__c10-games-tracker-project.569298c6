@@ -66,9 +66,9 @@ def handler(event=None, context=None):
 
     topics = list(TAG_ARNS.keys())
     for topic in topics:
-        games_list = [l for l in games_formatted if topic in l[2]]
+        games_list = [l for l in games_formatted if topic in l[2] and None not in l]
 
-        if None not in games_list and len(games_list) > 0:
+        if len(games_list) > 0:
             games_string = format_games_into_string(games_list)
             send_sns(topic, games_string, ENV)
 
