@@ -51,7 +51,7 @@ class StatsRetriever():
             cur.execute("""SELECT count(name)
                         FROM game AS g
                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s
+                        AND g.release_date < CURRENT_DATE AND g.website_id IN %s
                         """, (self.website_ids,))
             num_games = cur.fetchone()['count']
             return num_games
@@ -140,16 +140,26 @@ class StatsRetriever():
     def tag_game_ratio(self):
         """Returns the proportion of tags in the form of a pie-chart."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT t.tag_name, count(*) from tag AS t INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) WHERE gt.game_id IN
-                        (SELECT game_id from game AS g WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s) GROUP BY t.tag_name ORDER BY count(*) DESC LIMIT 5;
+            cur.execute("""SELECT t.tag_name, count(*) AS tag_count from tag AS t 
+                        INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) 
+                        WHERE gt.game_id IN
+                        (SELECT game_id from game AS g 
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE 
+                        AND g.website_id IN %s) 
+                        GROUP BY t.tag_name ORDER BY tag_count DESC;
                         """, (self.website_ids,))
             tags = cur.fetchall()
             tags = pd.DataFrame(tags)
-            pie_chart = alt.Chart(tags, title='Tag-game ratio').mark_arc().encode(
-                theta="count",
+        
+            pie_chart = alt.Chart(tags, title='Tag distribution').mark_arc().encode(
+                theta="tag_count",
                 color=alt.Color('tag_name', scale=alt.Scale(scheme='set2'))
+            ).properties(
+                width=200,
+                height=150
             )
+        
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
             elif len(self.website_ids) == 2:
