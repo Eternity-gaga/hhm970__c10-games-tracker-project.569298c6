@@ -80,12 +80,14 @@ def get_price(game_dict: dict) -> float:
         return 0
 
 
-def get_rating(game_dict: dict) -> float:
-    '''Returns the average rating for a game as a float,
-    out of 100.'''
-    if 'aggregateRating' not in game_dict.keys():
-        return None
-    return round(float(game_dict['aggregateRating']['ratingValue']) * 20, 2)
+def get_rating(game_dict: dict) ->float:
+    """Returns the average rating for a game as a float,
+    out of 100."""
+    """TODO: Implement this function"""
+    try:
+        return float(game_dict['aggregateRating']['ratingValue'])
+    except (KeyError, TypeError):
+        return 0.0
 
 
 def get_release_date(game_dict: dict) -> datetime:
