@@ -34,11 +34,11 @@ def get_soup(web_address: str) -> BeautifulSoup:
     return BeautifulSoup(res.text, features="html.parser")
 
 
-def get_detail_links(game_soup: BeautifulSoup) -> list:
-    '''Returns a list of detail link class objects for a given
-    game soup.'''
-    return game_soup.find_all(
-        'a', class_='details__link')
+def get_detail_links(game_soup: BeautifulSoup) ->list:
+    """Returns a list of detail link class objects for a given
+    game soup."""
+    """TODO: Implement this function"""
+    return game_soup.find_all('a', class_='details__link')
 
 
 def get_game_data_json(game_soup: BeautifulSoup) -> dict:
@@ -65,18 +65,21 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     return None
 
 
-def get_tags(game_soup: BeautifulSoup) -> list:
-    '''Returns a list of tags given a game soup.'''
-    tags = game_soup.find_all(
-        'span', class_='details__link-text')
-    return [t.text for t in tags]
+def get_tags(game_soup: BeautifulSoup) ->list:
+    """Returns a list of tags given a game soup."""
+    tags_container = game_soup.find('div', class_='details__content')
+    if not tags_container:
+        return []
+    
+    tag_links = tags_container.find_all('a', href=lambda href: href and 'games?tags=' in href)
+    return [tag.text.strip() for tag in tag_links]
 
 
 def get_price(game_dict: dict) -> float:
     '''Returns the current price of the game as a float.'''
     try:
         return float(game_dict['offers']['price'])
-    except:
+    except KeyError:
         return 0
 
 
@@ -97,8 +100,6 @@ def get_platform_ids(platform_str: list) -> list:
     '''Returns a list of platform IDs given a
     list of playable platforms.'''
     id_list = []
-    if 'windows' in platform_str:
-        id_list.append(1)
     if 'osx' in platform_str:
         id_list.append(2)
     if 'linux' in platform_str:
@@ -106,10 +107,11 @@ def get_platform_ids(platform_str: list) -> list:
     return id_list
 
 
-def get_title(game_soup_small: BeautifulSoup) -> str:
-    '''Returns a string of the game's name.'''
-    return game_soup_small.find(
-        'div', class_='product-tile__title')['title']
+def get_title(game_soup_small: BeautifulSoup) ->str:
+    """Returns a string of the game's name."""
+    """TODO: Implement this function"""
+    title_element = game_soup_small.find('a', class_='product-tile product-tile--grid')
+    return title_element['title']
 
 
 def get_description(game_soup: BeautifulSoup) -> str:
@@ -155,34 +157,39 @@ def get_games_from_page(soup: BeautifulSoup) -> list:
     return recently_released
 
 
-def search_pages_last_day() -> list:
-    '''Searches all pages until the last game on the
+def search_pages_last_day() ->list:
+    """Searches all pages until the last game on the
     page was released more than a day ago.Returns a
     list of lists of games released less than 24 hours
-    ago.'''
-    load_dotenv()
-    counter = 1
-    games_from_page = req.get(
-        f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
-    page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
-    game_data_list = get_games_from_page(games_soup)
-    more_pages = True
-    while more_pages:
-        sleep(1)
-        counter += 1
-        games_from_page = req.get(
-            f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
-        page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-        games_soup = page_soup.findAll(
-            'product-tile', class_='ng-star-inserted')
-        game_data = get_games_from_page(games_soup)
-        if len(game_data) == 0:
-            more_pages = False
-        else:
-            game_data_list = game_data_list.append(game_data)
-
-    return game_data_list
+    ago."""
+    base_url = "https://www.gog.com/en/games?page="
+    page_num = 1
+    all_recent_games = []
+    
+    while True:
+        url = f"{base_url}{page_num}"
+        try:
+            response = req.get(url, timeout=5)
+            soup = BeautifulSoup(response.text, features="html.parser")
+            games = soup.find_all('div', class_='product-tile')
+            
+            if not games:
+                break
+                
+            page_games = get_games_from_page(games)
+            
+            if not page_games:
+                break
+                
+            all_recent_games.extend(page_games)
+            page_num += 1
+            sleep(1)  # Be polite with requests
+            
+        except Exception as e:
+            print(f"Error processing page {page_num}: {e}")
+            break
+            
+    return all_recent_games
 
 
 def handler(event: dict = None, context=None) -> list[list]:
