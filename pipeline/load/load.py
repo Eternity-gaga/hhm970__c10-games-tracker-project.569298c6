@@ -23,7 +23,7 @@ def get_db_connection(config) -> connection:
         user=config["DB_USER"],
         password=config["DB_PASSWORD"],
         host=config["DB_HOST"],
-        port=config["DB_PORT"],
+        port=str(config["DB_PORT"]),
         cursor_factory=RealDictCursor
     )
 
