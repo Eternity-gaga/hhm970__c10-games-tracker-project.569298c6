@@ -85,7 +85,7 @@ def get_publisher(game_soup: BeautifulSoup) -> str:
     pub_list = [x.text.split('\n') for x in pub]
     for each in pub_list:
         if 'Publisher:' in each:
-            return each[-2].strip()
+            return each[-1].strip()
     return None
 
 
