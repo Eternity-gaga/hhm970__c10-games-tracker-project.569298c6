@@ -17,10 +17,10 @@ class StatsRetriever():
     """This class is responsible for the functionality which allows the user
     to retrieve useful stats about the games database."""
 
-    def __init__(self, config=None, website_id: tuple = (1, 2, 3)) -> None:
+    def __init__(self, config=None, website_id: tuple=(1, 2, 3)) ->None:
         """Initialises DB connection and website IDs."""
-        self.conn = self.get_db_connection(config)
         self.website_ids = website_id
+        self.conn = self.get_db_connection(config)
 
     def get_db_connection(self, config) -> connection:
         """Returns a connection to the database."""
@@ -80,12 +80,6 @@ class StatsRetriever():
             )
             if len(self.website_ids) == 3:
                 chart.save('diagrams/chart_sum.png')
-            elif len(self.website_ids) == 2:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
@@ -145,11 +139,6 @@ class StatsRetriever():
                         AND g.release_date <= CURRENT_DATE AND g.website_id IN %s) GROUP BY t.tag_name ORDER BY count(*) DESC LIMIT 5;
                         """, (self.website_ids,))
             tags = cur.fetchall()
-            tags = pd.DataFrame(tags)
-            pie_chart = alt.Chart(tags, title='Tag-game ratio').mark_arc().encode(
-                theta="count",
-                color=alt.Color('tag_name', scale=alt.Scale(scheme='set2'))
-            )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
             elif len(self.website_ids) == 2:
@@ -177,8 +166,8 @@ class StatsRetriever():
             cur.execute("""SELECT ROUND(AVG(CAST(rating AS numeric)), 2)
                 AS avg_rating
                         FROM game AS g
-                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
+                        WHERE g.release_date >= CURRENT_DATE
+                        AND g.release_date <= CURRENT_DATE - INTERVAL '7 days' AND g.website_id IN %s;""", (self.website_ids,))
             rating = cur.fetchone()['avg_rating']
             return rating
 

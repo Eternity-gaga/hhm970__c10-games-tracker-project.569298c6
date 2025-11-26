@@ -21,8 +21,7 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
 
     filtered_script = [
         t.text.strip() for t in scripts if PLATFORM_TITLE in str(t)][0]
-    script_dict = [l.split(' = ')
-                   for l in filtered_script.split(';')]
+    script_dict = filtered_script.split(' = ')
     script_dict = [l for l in script_dict if len(l) == 2]
     script_dict = {l[0].strip(): l[1] for l in script_dict}
     return list(json.loads(script_dict[PLATFORM_TITLE]).keys())
@@ -61,7 +60,7 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     given a game soup.'''
     publishers = [t.text for t in links if 'games?publishers=' in t['href']]
     if len(publishers) > 0:
-        return publishers[0]
+        return publishers[-1]
     return None
 
 
@@ -161,18 +160,12 @@ def search_pages_last_day() -> list:
     list of lists of games released less than 24 hours
     ago.'''
     load_dotenv()
-    counter = 1
     games_from_page = req.get(
         f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
     page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
-    game_data_list = get_games_from_page(games_soup)
-    more_pages = True
     while more_pages:
         sleep(1)
         counter += 1
-        games_from_page = req.get(
-            f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
         page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
         games_soup = page_soup.findAll(
             'product-tile', class_='ng-star-inserted')
@@ -185,10 +178,9 @@ def search_pages_last_day() -> list:
     return game_data_list
 
 
-def handler(event: dict = None, context=None) -> list[list]:
+def handler(event: dict=None, context=None) ->list[list]:
     """Collects the required data for each game and then returns a
     list of lists of this data."""
-
     return search_pages_last_day()
 
 
