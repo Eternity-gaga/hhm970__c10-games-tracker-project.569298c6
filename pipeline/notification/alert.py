@@ -47,14 +47,14 @@ def format_games_into_list(games: list) -> list:
     single_list = []
     for list in games:
         single_list += list
-    return [[l[0], l[1], l[8]] for l in single_list]
+    return [[l[0], l[1], l[2]] for l in single_list]
 
 
 def format_games_into_string(games: list) -> str:
     '''Takes a list of games and turns it into a string which can be used
     in our email.'''
     str_output = ''
-    for game in games:
+    for game in games[1:]:
         str_output += '👾 ' + game[0] + '\n' + game[1] + '\n\n'
     return str_output
 
