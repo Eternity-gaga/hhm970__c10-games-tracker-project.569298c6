@@ -20,7 +20,7 @@ class StatsRetriever():
     def __init__(self, config=None, website_id: tuple = (1, 2, 3)) -> None:
         """Initialises DB connection and website IDs."""
         self.conn = self.get_db_connection(config)
-        self.website_ids = website_id
+        self.website_ids = (4, 5, 6) if website_id is None else website_id
 
     def get_db_connection(self, config) -> connection:
         """Returns a connection to the database."""
