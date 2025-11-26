@@ -69,14 +69,10 @@ def input_game_dev_get_dev_id(input_game: list, conn: connection) -> int:
 
     with conn.cursor() as cur:
 
-        developer_id_match = get_dev_id(input_game, cur)
-
         if developer_id_match is None:
 
             cur.execute("""INSERT INTO developer (developer_name)
                     VALUES (%s)""", (input_game[3],))
-
-            developer_id_match = get_dev_id(input_game, cur)
 
     conn.commit()
 
