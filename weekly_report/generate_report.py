@@ -147,8 +147,8 @@ class StatsRetriever():
             tags = cur.fetchall()
             tags = pd.DataFrame(tags)
             pie_chart = alt.Chart(tags, title='Tag-game ratio').mark_arc().encode(
-                theta="count",
-                color=alt.Color('tag_name', scale=alt.Scale(scheme='set2'))
+                theta="1",
+                color=alt.Color('0', scale=alt.Scale(scheme='set2'))
             )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
