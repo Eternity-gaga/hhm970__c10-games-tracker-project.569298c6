@@ -121,21 +121,20 @@ def get_platform_ids(platform: list) -> list:
     return id_list
 
 
-def get_each_game_details(game_url: str) -> list:
+def get_each_game_details(game_url: str) ->list:
     """Function to get all the details of a game from its URL
     returns a list."""
-    game_res = req.get(game_url, timeout=10)
-    game_soup = BeautifulSoup(game_res.text, features="html.parser")
-
-    game_tags = get_tags(game_soup)
-    platform_list = get_platforms(game_soup)
-    platform_id_list = get_platform_ids(platform_list)
+    res = req.get(game_url, timeout=10)
+    game_soup = BeautifulSoup(res.text, features="html.parser")
+    
+    description = get_description(game_soup)
     rating = get_rating(game_soup)
+    platforms = get_platforms(game_soup)
+    tags = get_tags(game_soup)
     developer = get_developer(game_soup)
     publisher = get_publisher(game_soup)
-    description = get_description(game_soup)
-
-    return [description, developer, publisher, str(date.today()), rating, 1, game_tags, platform_id_list]
+    
+    return [description, rating, platforms, tags, developer, publisher]
 
 
 def grab_all_games_details(all_web_containers: BeautifulSoup) -> list[list]:
