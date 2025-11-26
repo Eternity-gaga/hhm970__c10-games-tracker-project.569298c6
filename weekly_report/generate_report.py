@@ -225,99 +225,99 @@ class StatsRetriever():
 
 
 def generate_pdf(config):
-    """Creates a summary report of all and individual gaming websites."""
-    sum = StatsRetriever(config)
-    steam = StatsRetriever(config, (1,))
-    gog = StatsRetriever(config, (2,))
-    epic = StatsRetriever(config, (3,))
-
-    sum.tag_game_ratio()
-    sum.num_games_per_website()
-    sum.num_games_over_week()
-
-    pdfmetrics.registerFont(TTFont('jersey_15', 'Jersey15-Regular.ttf'))
-    c = canvas.Canvas('Weekly_Report.pdf', pagesize=letter)
-    c.setFont('jersey_15', 30)
-    c.setFillColorRGB(0.6, 0.09, 10.8)
-    c.drawString(100, 750, 'GameScraper Weekly Report')
-    c.drawImage('game_scraper_logo.png',
-                x=430, y=735, width=50, height=50)
-
-    c.setFont('jersey_15', 20)
-    c.setFillColorRGB(0.6, 0.50, 30.0)
-    c.drawString(50, 680, 'Number of Games released:')
     c.setFillColorRGB(0.6, 0.70, 35.0)
-    c.drawString(50, 660, f'{sum.total_num_games_released()}')
-
-    c.setFillColorRGB(0.6, 0.50, 30.0)
-    c.drawString(50, 640, 'Number of Unique Games released:')
-    c.setFillColorRGB(0.6, 0.70, 35.0)
-    c.drawString(50, 620, f'{sum.num_games_unique_released()}')
-
-    c.setFillColorRGB(0.6, 0.50, 30.0)
-    c.drawString(50, 600, 'Average Price:')
-    c.setFillColorRGB(0.6, 0.70, 35.0)
-    c.drawString(50, 580, f'£ {sum.average_price()}')
-
-    c.setFillColorRGB(0.6, 0.50, 30.0)
-    c.drawString(50, 560, 'Top 5 Tags:')
-    c.setFillColorRGB(0.6, 0.70, 35.0)
-    x = 540
-    for tag in sum.top_five_tags():
-        c.drawString(50, x, f'- {tag}')
-        x -= 20
-
-    c.setFillColorRGB(0.6, 0.50, 30.0)
-    c.drawString(50, 420, 'Top Platform:')
-    c.setFillColorRGB(0.6, 0.70, 35.0)
-    c.drawString(50, 400, f'{sum.top_platform()}')
-
-    c.setFillColorRGB(0.6, 0.50, 30.0)
-    c.drawString(50, 380, 'Average Rating:')
-    c.setFillColorRGB(0.6, 0.70, 35.0)
-    c.drawString(50, 360, f'{sum.average_rating()}%')
-
-    c.setFillColorRGB(0.6, 0.50, 30.0)
 
     c.drawImage(f'diagrams/tags_pie_chart_sum.png',
                 x=20, y=155, width=280, height=180)
-    c.drawString(270, 200, 'Top 3 Developers:')
-    x = 180
-    c.setFillColorRGB(0.6, 0.70, 35.0)
-    for developer in sum.top_three_developers():
-        c.drawString(270, x, f'- {developer}')
-        x -= 20
-    x = 100
-    c.setFillColorRGB(0.6, 0.50, 30.0)
-    c.drawString(50, 120, 'Top 3 Publishers:')
-    c.setFillColorRGB(0.6, 0.70, 35.0)
+    # EPIC
+    individual_summary(c, epic, 3, "Epic")
+    c.drawString(50, 620, f'{sum.num_games_unique_released()}')
+    c.drawString(50, 380, 'Average Rating:')
+    c.drawString(50, 360, f'{sum.average_rating()}%')
+
+    c.setFont('jersey_15', 20)
+    c.drawString(100, 750, 'GameScraper Weekly Report')
     for publisher in sum.top_three_publishers():
         c.drawString(50, x, f'- {publisher}')
         x -= 20
-    c.setFillColorRGB(0.6, 0.50, 30.0)
+    # GOG
+    individual_summary(c, gog, 2, "GOG")
     c.drawString(270, 100, 'Sources:')
-    x = 80
-    c.setFillColorRGB(0.6, 0.70, 35.0)
-    for source in sum.get_website_names():
-        c.drawString(270, x, f'- {source}')
-        x -= 20
+    c.drawString(50, 580, f'£ {sum.average_price()}')
 
-    c.drawImage(f'diagrams/chart_sum.png', x=350, y=450)
+    c.setFillColorRGB(0.6, 0.50, 30.0)
     c.drawImage(f'diagrams/pie_chart_sum.png',
                 x=320, y=230, width=280, height=180)
-    c.setFillColorRGB(0.6, 0.70, 35.0)
-    c.drawString(300, 20, f'{c.getPageNumber()}')
-    c.showPage()
     # Individual reports
     # Steam
     individual_summary(c, steam, 1, "Steam")
+    sum.num_games_per_website()
+    c.setFillColorRGB(0.6, 0.70, 35.0)
+
+    pdfmetrics.registerFont(TTFont('jersey_15', 'Jersey15-Regular.ttf'))
+    c.setFillColorRGB(0.6, 0.70, 35.0)
+    c.setFillColorRGB(0.6, 0.50, 30.0)
+    c.drawString(50, 400, f'{sum.top_platform()}')
+
+    c.setFillColorRGB(0.6, 0.50, 30.0)
     c.showPage()
-    # GOG
-    individual_summary(c, gog, 2, "GOG")
+    for source in sum.get_website_names():
+        c.drawString(270, x, f'- {source}')
+        x -= 20
+    gog = StatsRetriever(config, (2,))
     c.showPage()
-    # EPIC
-    individual_summary(c, epic, 3, "Epic")
+
+    c.setFillColorRGB(0.6, 0.50, 30.0)
+    c.setFillColorRGB(0.6, 0.50, 30.0)
+    c.setFillColorRGB(0.6, 0.70, 35.0)
+    x = 540
+    c.setFillColorRGB(0.6, 0.70, 35.0)
+    c.drawImage('game_scraper_logo.png',
+                x=430, y=735, width=50, height=50)
+    steam = StatsRetriever(config, (1,))
+
+    c.setFillColorRGB(0.6, 0.50, 30.0)
+    c.setFillColorRGB(0.6, 0.70, 35.0)
+    epic = StatsRetriever(config, (3,))
+    c.drawString(270, 200, 'Top 3 Developers:')
+    c.drawString(50, 640, 'Number of Unique Games released:')
+    c.drawString(300, 20, f'{c.getPageNumber()}')
+    c.drawString(50, 680, 'Number of Games released:')
+
+    sum.tag_game_ratio()
+    c.setFillColorRGB(0.6, 0.70, 35.0)
+
+    c.setFillColorRGB(0.6, 0.50, 30.0)
+    x = 180
+    x = 80
+    for tag in sum.top_five_tags():
+        c.drawString(50, x, f'- {tag}')
+        x -= 20
+    c.setFont('jersey_15', 30)
+    c.drawString(50, 420, 'Top Platform:')
+    sum = StatsRetriever(config)
+    sum.num_games_over_week()
+
+    c.setFillColorRGB(0.6, 0.50, 30.0)
+
+    c.drawImage(f'diagrams/chart_sum.png', x=350, y=450)
+    c.setFillColorRGB(0.6, 0.70, 35.0)
+    c.drawString(50, 560, 'Top 5 Tags:')
+    """Creates a summary report of all and individual gaming websites."""
+    c.setFillColorRGB(0.6, 0.70, 35.0)
+    x = 100
+    c.drawString(50, 660, f'{sum.total_num_games_released()}')
+    c.showPage()
+    c.setFillColorRGB(0.6, 0.50, 30.0)
+    c = canvas.Canvas('Weekly_Report.pdf', pagesize=letter)
+    c.drawString(50, 120, 'Top 3 Publishers:')
+    for developer in sum.top_three_developers():
+        c.drawString(270, x, f'- {developer}')
+        x -= 20
+    c.setFillColorRGB(0.6, 0.09, 10.8)
     c.save()
+    c.drawString(50, 600, 'Average Price:')
+    c.setFillColorRGB(0.6, 0.70, 35.0)
 
 
 def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, website_id: int, name: str):
