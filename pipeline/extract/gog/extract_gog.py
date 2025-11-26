@@ -119,22 +119,36 @@ def get_description(game_soup: BeautifulSoup) -> str:
     return description_soup.text.strip()
 
 
-def get_game_details(game: BeautifulSoup) -> list:
-    '''Returns a list of key data points about a given
-    game soup.'''
-
-    address = game.find(
-        'a', class_='product-tile product-tile--grid')['href']
-    response = req.get(address, timeout=5)
-    game_data = BeautifulSoup(response.text, features="html.parser")
-    game_json = get_game_data_json(game_data)
-    release_date = get_release_date(game_json)
-
-    link = get_detail_links(game_data)
-    return [get_title(game), get_description(game_data), get_price(game_json),
-            get_developer(link), get_publisher(link), release_date,
-            get_rating(game_json), 2, get_tags(game_data),
-            get_platform_ids(get_platforms(game_data))]
+def get_game_details(game: BeautifulSoup) ->list:
+    """Returns a list of key data points about a given
+    game soup."""
+    """TODO: Implement this function"""
+    game_data = get_game_data_json(game)
+    detail_links = get_detail_links(game)
+    
+    title = get_title(game)
+    description = get_description(game)
+    platforms = get_platforms(game)
+    developer = get_developer(detail_links)
+    publisher = get_publisher(detail_links)
+    tags = get_tags(game)
+    price = get_price(game_data)
+    rating = get_rating(game_data)
+    release_date = get_release_date(game_data)
+    platform_ids = get_platform_ids(platforms)
+    
+    return [
+        title,
+        description,
+        platforms,
+        developer,
+        publisher,
+        release_date,
+        price,
+        rating,
+        tags,
+        platform_ids
+    ]
 
 
 def get_games_from_page(soup: BeautifulSoup) -> list:
