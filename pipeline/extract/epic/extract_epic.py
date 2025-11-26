@@ -95,8 +95,6 @@ def get_platform_ids(game_tags: list[str]) -> list[int]:
     platform_ids = []
     for tag in game_tags:
         platform_id = platform_id_translations.get(tag, None)
-        if platform_id is not None:
-            platform_ids.append(platform_id)
     return platform_ids
 
 
