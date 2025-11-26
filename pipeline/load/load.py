@@ -194,8 +194,6 @@ def input_game_tags_into_db(game_data: list[list], conn: connection) -> None:
 
 
 def handler(event: list[list[list]] = None, context=None) -> None:
-    """Takes in an event (ie. the combined game data) and context, and
-    loads the game data into the database."""
 
     conn = get_db_connection(ENV)
 
@@ -210,5 +208,7 @@ def handler(event: list[list[list]] = None, context=None) -> None:
             input_game_plat_into_db(formatted_game_data, conn)
 
             input_game_tags_into_db(formatted_game_data, conn)
+    """Takes in an event (ie. the combined game data) and context, and
+    loads the game data into the database."""
 
     conn.close()
