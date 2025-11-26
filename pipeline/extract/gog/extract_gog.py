@@ -68,7 +68,7 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
 def get_tags(game_soup: BeautifulSoup) -> list:
     '''Returns a list of tags given a game soup.'''
     tags = game_soup.find_all(
-        'span', class_='details__link-text')
+        'span', class_='details__link-text-wrong')
     return [t.text for t in tags]
 
 
