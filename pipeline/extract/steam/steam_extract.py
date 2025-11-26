@@ -147,12 +147,9 @@ def grab_all_games_details(all_web_containers: BeautifulSoup) -> list[list]:
     for container in all_web_containers:
 
         name_price_date_list = get_name_price_date(container)
-        game_date = datetime.strptime(
-            name_price_date_list[-1], "%d %b, %Y").date()
         name_price_date_list.pop(-1)
         if game_date < date.today():
             break
-        game_url = container['href']
 
         detail_list = get_each_game_details(game_url)
         description = detail_list.pop(0)
