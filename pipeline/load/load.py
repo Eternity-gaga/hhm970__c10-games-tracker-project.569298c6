@@ -76,8 +76,6 @@ def input_game_dev_get_dev_id(input_game: list, conn: connection) -> int:
             cur.execute("""INSERT INTO developer (developer_name)
                     VALUES (%s)""", (input_game[3],))
 
-            developer_id_match = get_dev_id(input_game, cur)
-
     conn.commit()
 
     return developer_id_match['developer_id']
