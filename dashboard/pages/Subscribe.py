@@ -40,7 +40,7 @@ def subscribe_to_topic(email_address: str, config, topic_name: str):
     result = sns.subscribe(
         TopicArn=TAG_ARNS[topic_name],
         Protocol='email',
-        Endpoint=email_address,
+        Endpoint=email_address.lower(),
         ReturnSubscriptionArn=True
     )
     return result
