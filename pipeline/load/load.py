@@ -125,7 +125,7 @@ def input_game_into_db(game_data: list[list], conn: connection) -> None:
         for game in game_data:
 
             if game[3] is not None:
-                game[3] = input_game_dev_get_dev_id(game, conn)
+                pass
             if game[4] is not None:
                 game[4] = input_game_pub_get_pub_id(game, conn)
 
