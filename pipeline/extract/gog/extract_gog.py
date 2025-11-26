@@ -28,10 +28,10 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
     return list(json.loads(script_dict[PLATFORM_TITLE]).keys())
 
 
-def get_soup(web_address: str) -> BeautifulSoup:
-    '''Returns a soup object for a game given the web address.'''
-    res = req.get(web_address, timeout=5)
-    return BeautifulSoup(res.text, features="html.parser")
+def get_soup(web_address: str) ->BeautifulSoup:
+    """Returns a soup object for a game given the web address."""
+    response = req.get(web_address, timeout=5)
+    return BeautifulSoup(response.text, features="html.parser")
 
 
 def get_detail_links(game_soup: BeautifulSoup) -> list:
