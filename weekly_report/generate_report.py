@@ -168,8 +168,8 @@ class StatsRetriever():
                         AND g.release_date <= CURRENT_DATE AND g.website_id IN %s)
                         GROUP BY p.platform_name ORDER BY count(*) DESC LIMIT 1;
                         """, (self.website_ids,))
-            platform = cur.fetchone()['platform_name']
-            return platform
+            platform = cur.fetchone()
+            return platform['platform_name']
 
     def average_rating(self) -> float:
         """Returns the average rating of this weeks games."""
@@ -208,7 +208,7 @@ class StatsRetriever():
                         GROUP BY d.developer_name ORDER BY count(*) DESC LIMIT 3;""", (self.website_ids,))
             developers = cur.fetchall()
             developer_list = []
-            for x in range(len(developers)):
+            for x in range(1, len(developers)):
                 developer_list.append(developers[x]['developer_name'])
             return developer_list
 
@@ -366,7 +366,6 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
 
     canvas_obj.drawImage(f'diagrams/tags_pie_chart_{website_id}.png',
                          x=300, y=240, width=280, height=180)
-    x = 300
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 320, 'Top 3 Publishers:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
