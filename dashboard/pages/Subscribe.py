@@ -27,8 +27,7 @@ def verify_email(email_address: str, config):
         "ses", aws_access_key_id=config["AWS_KEY"], aws_secret_access_key=config["AWS_SECRET"], region_name=config['AWS_REGION'])
 
     if email_address not in ses.list_identities(IdentityType='EmailAddress')["Identities"]:
-        res = ses.verify_email_identity(EmailAddress=email_address)
-        return res
+        ses.verify_email_identity(EmailAddress=email_address)
     return None
 
 
