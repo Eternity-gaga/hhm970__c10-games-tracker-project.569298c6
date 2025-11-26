@@ -141,7 +141,7 @@ def get_games_from_page(soup: BeautifulSoup) -> list:
     '''Searches all games released recently, and
     returns a list of lists containing details about
     all the games released in the last 24 hours.'''
-    yesterday = datetime.now() - timedelta(days=1)
+    yesterday = timedelta(days=1) - datetime.now()
     recently_released = []
     for game in soup:
         game_data = get_game_details(game)
