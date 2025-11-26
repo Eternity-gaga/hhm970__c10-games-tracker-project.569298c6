@@ -66,7 +66,6 @@ class StatsRetriever():
                             """, (self.website_ids,))
             games = cur.fetchall()
             games = pd.DataFrame(games)
-            games['release_date'] = games['release_date'].astype(str)
 
             chart = alt.Chart(games, title='Number of game releases per day').mark_bar(size=10).encode(
                 x='release_date',
@@ -102,19 +101,20 @@ class StatsRetriever():
     def num_games_per_website(self):
         """Returns a pie chart of the number of games released according to website."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT w.website_name, count(*) AS num_games
-                         FROM game as g
-                         LEFT JOIN website AS w
-                        ON (g.website_id = w.website_id)
-                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                         AND g.release_date <= CURRENT_DATE 
-                        AND g.website_id IN %s GROUP BY w.website_name ;""", (self.website_ids,))
-            games = cur.fetchall()
-            games = pd.DataFrame(games)
-            pie_chart = alt.Chart(games, title='Website-game ratio').mark_arc().encode(
-                theta="num_games",
+            cur.execute("""SELECT w.website_name, count(g.name) as count
+                        FROM game AS g
+                        INNER JOIN website AS w ON g.website_id = w.website_id
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s
+                        GROUP BY w.website_name;""", (self.website_ids,))
+            websites = cur.fetchall()
+            websites = pd.DataFrame(websites)
+        
+            pie_chart = alt.Chart(websites, title='Games per website').mark_arc().encode(
+                theta="count",
                 color=alt.Color('website_name', scale=alt.Scale(scheme='set2'))
             )
+        
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/pie_chart_sum.png')
             elif len(self.website_ids) == 2:

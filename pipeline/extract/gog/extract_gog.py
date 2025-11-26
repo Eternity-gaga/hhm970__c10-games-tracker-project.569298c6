@@ -90,7 +90,7 @@ def get_rating(game_dict: dict) -> float:
 
 def get_release_date(game_dict: dict) -> datetime:
     '''Returns a datetime object of the release day.'''
-    return datetime.strptime(game_dict['releaseDate'][:-6], '%Y-%m-%dT%H:%M:%S')
+    return datetime.strptime(game_dict['releaseDate'][:-5], '%Y-%m-%dT%H:%M:%S')
 
 
 def get_platform_ids(platform_str: list) -> list:
