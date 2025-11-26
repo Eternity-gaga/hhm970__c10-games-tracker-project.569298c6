@@ -33,21 +33,39 @@ def get_rating(game_soup: BeautifulSoup) -> float:
         return round((p_num/(p_num+n_num)) * 100, 2)
 
 
-def get_single_platform(game_soup: BeautifulSoup) -> list:
+def get_single_platform(game_soup: BeautifulSoup) ->list:
     """Function to get the platforms a game is available on from its URL."""
-    platforms = game_soup.findAll(
-        'div', class_="sysreq_contents")
-    platform_list = [platform.find(
-        'ul', class_='bb_ul').text for platform in platforms if platform.find(
-            'ul', class_='bb_ul')][0]
-    if "Windows" in platform_list:
-        return ["Windows"]
-    if "mac" in platform_list:
-        return ["macOS"]
-    if "Linux" in platform_list:
-        return ["Linux"]
-
-    return ["Windows"]
+    platforms = []
+    # Look for platform availability in the game details area
+    platform_div = game_soup.find('div', class_='game_area_purchase_game')
+    if platform_div:
+        # Check for platform icons or text
+        platform_spans = platform_div.find_all('span', class_='platform_img')
+        for span in platform_spans:
+            platform = span.get('class', [])
+            if 'win' in platform:
+                platforms.append('Windows')
+            elif 'mac' in platform:
+                platforms.append('macOS')
+            elif 'linux' in platform:
+                platforms.append('Linux')
+    
+    # If no platforms found via icons, check text descriptions
+    if not platforms:
+        details = game_soup.find('div', id='game_area_description')
+        if details:
+            if 'Windows' in details.text:
+                platforms.append('Windows')
+            if 'Mac' in details.text or 'macOS' in details.text:
+                platforms.append('macOS')
+            if 'Linux' in details.text:
+                platforms.append('Linux')
+    
+    # Default to Windows if no platforms detected
+    if not platforms:
+        platforms.append('Windows')
+    
+    return platforms
 
 
 def get_platforms(game_soup: BeautifulSoup) -> list:
