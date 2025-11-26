@@ -34,11 +34,11 @@ def get_soup(web_address: str) -> BeautifulSoup:
     return BeautifulSoup(res.text, features="html.parser")
 
 
-def get_detail_links(game_soup: BeautifulSoup) -> list:
-    '''Returns a list of detail link class objects for a given
-    game soup.'''
-    return game_soup.find_all(
-        'a', class_='details__link')
+def get_detail_links(game_soup: BeautifulSoup) ->list:
+    """Returns a list of detail link class objects for a given
+    game soup."""
+    """TODO: Implement this function"""
+    return game_soup.find_all('a', class_='details__link')
 
 
 def get_game_data_json(game_soup: BeautifulSoup) -> dict:
@@ -56,9 +56,9 @@ def get_developer(links: list[BeautifulSoup]) -> str:
     return None
 
 
-def get_publisher(links: list[BeautifulSoup]) -> str:
-    '''Returns a string of the publisher's name,
-    given a game soup.'''
+def get_publisher(links: list[BeautifulSoup]) ->str:
+    """Returns a string of the publisher's name,
+    given a game soup."""
     publishers = [t.text for t in links if 'games?publishers=' in t['href']]
     if len(publishers) > 0:
         return publishers[0]
@@ -72,12 +72,17 @@ def get_tags(game_soup: BeautifulSoup) -> list:
     return [t.text for t in tags]
 
 
-def get_price(game_dict: dict) -> float:
-    '''Returns the current price of the game as a float.'''
-    try:
-        return float(game_dict['offers']['price'])
-    except:
-        return 0
+def get_price(game_dict: dict) ->float:
+    """Returns the current price of the game as a float."""
+    """TODO: Implement this function"""
+    if 'offers' not in game_dict:
+        return None
+    offer = game_dict['offers']
+    if isinstance(offer, list):
+        offer = offer[0]
+    if 'price' not in offer:
+        return None
+    return float(offer['price'])
 
 
 def get_rating(game_dict: dict) -> float:
@@ -97,8 +102,6 @@ def get_platform_ids(platform_str: list) -> list:
     '''Returns a list of platform IDs given a
     list of playable platforms.'''
     id_list = []
-    if 'windows' in platform_str:
-        id_list.append(1)
     if 'osx' in platform_str:
         id_list.append(2)
     if 'linux' in platform_str:
@@ -160,14 +163,16 @@ def search_pages_last_day() -> list:
     page was released more than a day ago.Returns a
     list of lists of games released less than 24 hours
     ago.'''
-    load_dotenv()
-    counter = 1
+
+    return game_data_list
     games_from_page = req.get(
         f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
-    page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
     game_data_list = get_games_from_page(games_soup)
+    counter = 1
+    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
+    page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
     more_pages = True
+    load_dotenv()
     while more_pages:
         sleep(1)
         counter += 1
@@ -181,8 +186,6 @@ def search_pages_last_day() -> list:
             more_pages = False
         else:
             game_data_list = game_data_list.append(game_data)
-
-    return game_data_list
 
 
 def handler(event: dict = None, context=None) -> list[list]:

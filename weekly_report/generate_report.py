@@ -124,17 +124,23 @@ class StatsRetriever():
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
-    def top_five_tags(self) -> list[str]:
+    def top_five_tags(self) ->list[str]:
         """Returns the top five tags of this weeks games."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT t.tag_name, count(*) from tag AS t INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) WHERE gt.game_id IN
-                        (SELECT game_id from game AS g WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s) GROUP BY t.tag_name ORDER BY count(*) DESC LIMIT 5;
-                        """, (self.website_ids,))
+            cur.execute("""SELECT t.tag_name, count(*) from tag AS t 
+                          INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) 
+                          WHERE gt.game_id IN
+                          (SELECT game_id from game AS g 
+                          WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                          AND g.release_date <= CURRENT_DATE 
+                          AND g.website_id IN %s) 
+                          GROUP BY t.tag_name 
+                          ORDER BY count(*) DESC 
+                          LIMIT 5;""", (self.website_ids,))
             tags = cur.fetchall()
             tag_list = []
-            for x in range(len(tags)):
-                tag_list.append(tags[x]['tag_name'])
+            for tag in tags:
+                tag_list.append(tag['tag_name'])
             return tag_list
 
     def tag_game_ratio(self):
@@ -152,12 +158,6 @@ class StatsRetriever():
             )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
-            elif len(self.website_ids) == 2:
-                pie_chart.save(
-                    f'diagrams/tags_pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                pie_chart.save(
-                    f'diagrams/tags_pie_chart_{self.website_ids[0]}.png')
 
     def top_platform(self) -> str:
         """Returns the top platform name."""
@@ -208,7 +208,7 @@ class StatsRetriever():
                         GROUP BY d.developer_name ORDER BY count(*) DESC LIMIT 3;""", (self.website_ids,))
             developers = cur.fetchall()
             developer_list = []
-            for x in range(len(developers)):
+            for x in range(1, len(developers)):
                 developer_list.append(developers[x]['developer_name'])
             return developer_list
 
@@ -219,7 +219,7 @@ class StatsRetriever():
                 """SELECT w.website_name FROM website AS w WHERE w.website_id IN %s""", (self.website_ids,))
             websites = cur.fetchall()
             website_list = []
-            for x in range(len(websites)):
+            for x in range(1, len(websites)):
                 website_list.append(websites[x]['website_name'])
             return website_list
 
@@ -366,7 +366,6 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
 
     canvas_obj.drawImage(f'diagrams/tags_pie_chart_{website_id}.png',
                          x=300, y=240, width=280, height=180)
-    x = 300
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 320, 'Top 3 Publishers:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
