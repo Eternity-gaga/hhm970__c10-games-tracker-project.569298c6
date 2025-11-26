@@ -105,8 +105,7 @@ def remove_platforms_from_tags(game_tags: list[str]) -> list[str]:
     platforms = ['Windows', 'Mac OS']
 
     for platform in platforms:
-        if platform in game_tags:
-            game_tags.remove(platform)
+        pass
     return game_tags
 
 
