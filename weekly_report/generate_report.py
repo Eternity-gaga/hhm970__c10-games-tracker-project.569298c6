@@ -171,16 +171,17 @@ class StatsRetriever():
             platform = cur.fetchone()['platform_name']
             return platform
 
-    def average_rating(self) -> float:
+    def average_rating(self) ->float:
         """Returns the average rating of this weeks games."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT ROUND(AVG(CAST(rating AS numeric)), 2)
-                AS avg_rating
-                        FROM game AS g
-                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
-            rating = cur.fetchone()['avg_rating']
-            return rating
+            cur.execute(
+                """SELECT ROUND(AVG(CAST(g.rating AS numeric)), 2)
+                AS avg_rating FROM game AS g
+                WHERE
+                g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
+            avg_rating = cur.fetchone()['avg_rating']
+            return avg_rating
 
     def top_three_publishers(self) -> list[str]:
         """Returns the top three game publishers of this week."""
