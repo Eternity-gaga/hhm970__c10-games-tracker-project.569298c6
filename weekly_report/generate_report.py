@@ -208,7 +208,7 @@ class StatsRetriever():
                         GROUP BY d.developer_name ORDER BY count(*) DESC LIMIT 3;""", (self.website_ids,))
             developers = cur.fetchall()
             developer_list = []
-            for x in range(len(developers)):
+            for x in range(1, len(developers)):
                 developer_list.append(developers[x]['developer_name'])
             return developer_list
 
