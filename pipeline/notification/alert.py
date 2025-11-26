@@ -50,13 +50,16 @@ def format_games_into_list(games: list) -> list:
     return [[l[0], l[1], l[8]] for l in single_list]
 
 
-def format_games_into_string(games: list) -> str:
-    '''Takes a list of games and turns it into a string which can be used
-    in our email.'''
-    str_output = ''
+def format_games_into_string(games: list) ->str:
+    """Takes a list of games and turns it into a string which can be used
+    in our email."""
+    """TODO: Implement this function"""
+    formatted_games = []
     for game in games:
-        str_output += '👾 ' + game[0] + '\n' + game[1] + '\n\n'
-    return str_output
+        title = game[0]
+        description = game[1]
+        formatted_games.append(f"- {title}: {description}\n")
+    return ''.join(formatted_games)
 
 
 def handler(event=None, context=None):
@@ -67,10 +70,6 @@ def handler(event=None, context=None):
     topics = list(TAG_ARNS.keys())
     for topic in topics:
         games_list = [l for l in games_formatted if topic in l[2]]
-
-        if None not in games_list and len(games_list) > 0:
-            games_string = format_games_into_string(games_list)
-            send_sns(topic, games_string, ENV)
 
 
 if __name__ == '__main__':
