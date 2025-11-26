@@ -22,15 +22,13 @@ class StatsRetriever():
         self.conn = self.get_db_connection(config)
         self.website_ids = website_id
 
-    def get_db_connection(self, config) -> connection:
+    def get_db_connection(self, config) ->connection:
         """Returns a connection to the database."""
-
         return connect(
-            dbname=config["DB_NAME"],
-            user=config["DB_USER"],
-            password=config["DB_PASSWORD"],
-            host=config["DB_HOST"],
-            port=config["DB_PORT"],
+            host=config['DB_HOST'],
+            database=config['DB_NAME'],
+            user=config['DB_USER'],
+            password=config['DB_PASSWORD'],
             cursor_factory=RealDictCursor
         )
 
@@ -59,33 +57,30 @@ class StatsRetriever():
     def num_games_over_week(self):
         """Returns a chart of the number of games released over the week(per day)."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT count(g.name), g.release_date
-                            FROM game AS g
-                            WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                            AND g.release_date <= CURRENT_DATE AND g.website_id IN %s GROUP BY g.release_date;
-                            """, (self.website_ids,))
+            cur.execute("""SELECT DATE(g.release_date) as day, COUNT(*) as count
+                        FROM game AS g
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE 
+                        AND g.website_id IN %s
+                        GROUP BY DATE(g.release_date)
+                        ORDER BY day;""", (self.website_ids,))
             games = cur.fetchall()
             games = pd.DataFrame(games)
-            games['release_date'] = games['release_date'].astype(str)
-
-            chart = alt.Chart(games, title='Number of game releases per day').mark_bar(size=10).encode(
-                x='release_date',
-                y='count',
-            ).properties(
-                width=200,
-                height=150
-            ).configure_mark(
-                opacity=0.5,
-                color='blue'
+        
+            # Create a bar chart
+            chart = alt.Chart(games, title='Games released per day').mark_bar().encode(
+                x=alt.X('day:T', title='Date'),
+                y=alt.Y('count:Q', title='Number of games'),
+                color=alt.Color('day:T', legend=None)
             )
+        
+            # Save the chart based on website_ids
             if len(self.website_ids) == 3:
                 chart.save('diagrams/chart_sum.png')
             elif len(self.website_ids) == 2:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                chart.save(f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
             else:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
+                chart.save(f'diagrams/chart_{self.website_ids[0]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
@@ -119,10 +114,10 @@ class StatsRetriever():
                 pie_chart.save('diagrams/pie_chart_sum.png')
             elif len(self.website_ids) == 2:
                 pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
             else:
                 pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
+                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
 
     def top_five_tags(self) -> list[str]:
         """Returns the top five tags of this weeks games."""
@@ -212,15 +207,15 @@ class StatsRetriever():
                 developer_list.append(developers[x]['developer_name'])
             return developer_list
 
-    def get_website_names(self) -> list[str]:
+    def get_website_names(self) ->list[str]:
         """Returns a list of source website used."""
         with self.conn.cursor() as cur:
-            cur.execute(
-                """SELECT w.website_name FROM website AS w WHERE w.website_id IN %s""", (self.website_ids,))
+            cur.execute("""SELECT website_name FROM website 
+                        WHERE website_id IN %s;""", (self.website_ids,))
             websites = cur.fetchall()
             website_list = []
-            for x in range(len(websites)):
-                website_list.append(websites[x]['website_name'])
+            for website in websites:
+                website_list.append(website['website_name'])
             return website_list
 
 
@@ -321,69 +316,69 @@ def generate_pdf(config):
 
 
 def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, website_id: int, name: str):
-    """Creates individual report text for a website source."""
-    website_stats_retriever.tag_game_ratio()
-    website_stats_retriever.num_games_over_week()
+    canvas_obj.drawString(
+        50, 620, f'£ {website_stats_retriever.average_price()}')
+    for publisher in website_stats_retriever.top_three_publishers():
+        canvas_obj.drawString(50, x, f'- {publisher}')
+        x -= 20
+    for developer in website_stats_retriever.top_three_developers():
+        canvas_obj.drawString(50, x, f'- {developer}')
+        x -= 20
+
+    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.setFont('jersey_15', 30)
-    canvas_obj.setFillColorRGB(0.6, 0.09, 10.8)
-    canvas_obj.drawString(100, 750, f'GameScraper Weekly Report - {name}')
+    canvas_obj.drawString(50, 680, 'Number of Games released:')
+    canvas_obj.drawString(300, 20, f'{canvas_obj.getPageNumber()}')
+    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
+    canvas_obj.drawString(50, 320, 'Top 3 Publishers:')
+    canvas_obj.drawString(50, 380, 'Average Rating:')
     canvas_obj.drawImage('game_scraper_logo.png',
                          x=520, y=735, width=50, height=50)
+    canvas_obj.drawString(50, 440, 'Top Platform:')
+    canvas_obj.drawString(
+        50, 360, f'{website_stats_retriever.average_rating()}')
+    x = 300
+    """Creates individual report text for a website source."""
+    website_stats_retriever.num_games_over_week()
+    canvas_obj.drawString(50, 580, 'Top 5 Tags:')
+    canvas_obj.drawImage(f'diagrams/chart_{website_id}.png', x=350, y=450)
 
-    canvas_obj.setFont('jersey_15', 20)
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 680, 'Number of Games released:')
-    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
+    canvas_obj.drawString(50, 200, 'Top 3 Developers:')
+
+    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
+    website_stats_retriever.tag_game_ratio()
     canvas_obj.drawString(
         50, 660, f'{website_stats_retriever.total_num_games_released()}')
 
-    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 640, 'Average Price:')
+    canvas_obj.setFont('jersey_15', 20)
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(
-        50, 620, f'£ {website_stats_retriever.average_price()}')
+    x = 160
+    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
+    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
+    canvas_obj.drawString(100, 750, f'GameScraper Weekly Report - {name}')
+    canvas_obj.drawString(50, 420, f'{website_stats_retriever.top_platform()}')
+    canvas_obj.setFillColorRGB(0.6, 0.70, 30.0)
+    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
+    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
+
+    canvas_obj.drawImage(f'diagrams/tags_pie_chart_{website_id}.png',
+                         x=300, y=240, width=280, height=180)
+    canvas_obj.setFillColorRGB(0.6, 0.09, 10.8)
+    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
+    x = 560
+    canvas_obj.drawString(50, 640, 'Average Price:')
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 580, 'Top 5 Tags:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    x = 560
+    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
     for tag in website_stats_retriever.top_five_tags():
         canvas_obj.drawString(50, x, f'- {tag}')
         x -= 20
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 440, 'Top Platform:')
-    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(50, 420, f'{website_stats_retriever.top_platform()}')
-
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 380, 'Average Rating:')
-    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(
-        50, 360, f'{website_stats_retriever.average_rating()}')
-
-    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-
-    canvas_obj.drawImage(f'diagrams/tags_pie_chart_{website_id}.png',
-                         x=300, y=240, width=280, height=180)
-    x = 300
-    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 320, 'Top 3 Publishers:')
-    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    for publisher in website_stats_retriever.top_three_publishers():
-        canvas_obj.drawString(50, x, f'- {publisher}')
-        x -= 20
-    canvas_obj.drawImage(f'diagrams/chart_{website_id}.png', x=350, y=450)
-    x = 160
-    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 200, 'Top 3 Developers:')
     x = 180
-    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    for developer in website_stats_retriever.top_three_developers():
-        canvas_obj.drawString(50, x, f'- {developer}')
-        x -= 20
-    canvas_obj.setFillColorRGB(0.6, 0.70, 30.0)
-    canvas_obj.drawString(300, 20, f'{canvas_obj.getPageNumber()}')
 
 
 if __name__ == "__main__":
