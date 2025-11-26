@@ -60,17 +60,34 @@ def format_games_into_string(games: list) -> str:
 
 
 def handler(event=None, context=None):
-    '''Sends messages when receives data.'''
-    games_unformatted = event
-    games_formatted = format_games_into_list(games_unformatted)
-
-    topics = list(TAG_ARNS.keys())
-    for topic in topics:
-        games_list = [l for l in games_formatted if topic in l[2]]
-
-        if None not in games_list and len(games_list) > 0:
-            games_string = format_games_into_string(games_list)
-            send_sns(topic, games_string, ENV)
+    """Sends messages when receives data."""
+    config = {
+        "AWS_KEY": ENV["AWS_KEY"],
+        "AWS_SECRET": ENV["AWS_SECRET"]
+    }
+    
+    if not event:
+        return {"statusCode": 400, "body": "No event data provided"}
+    
+    games = format_games_into_list(event)
+    
+    # Organize games by their tags
+    tag_to_games = {}
+    for game in games:
+        tags = game[2].split(',')
+        for tag in tags:
+            tag = tag.strip()
+            if tag in TAG_ARNS:
+                if tag not in tag_to_games:
+                    tag_to_games[tag] = []
+                tag_to_games[tag].append(game)
+    
+    # Send SNS for each tag
+    for tag, games in tag_to_games.items():
+        games_str = format_games_into_string(games)
+        send_sns(tag, games_str, config)
+    
+    return {"statusCode": 200, "body": "Messages sent successfully"}
 
 
 if __name__ == '__main__':

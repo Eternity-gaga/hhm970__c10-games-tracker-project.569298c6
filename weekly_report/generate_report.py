@@ -59,33 +59,30 @@ class StatsRetriever():
     def num_games_over_week(self):
         """Returns a chart of the number of games released over the week(per day)."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT count(g.name), g.release_date
-                            FROM game AS g
-                            WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                            AND g.release_date <= CURRENT_DATE AND g.website_id IN %s GROUP BY g.release_date;
-                            """, (self.website_ids,))
+            cur.execute("""SELECT DATE(g.release_date) as day, COUNT(*) as count
+                        FROM game AS g
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE 
+                        AND g.website_id IN %s
+                        GROUP BY DATE(g.release_date)
+                        ORDER BY day;""", (self.website_ids,))
             games = cur.fetchall()
             games = pd.DataFrame(games)
-            games['release_date'] = games['release_date'].astype(str)
-
-            chart = alt.Chart(games, title='Number of game releases per day').mark_bar(size=10).encode(
-                x='release_date',
-                y='count',
-            ).properties(
-                width=200,
-                height=150
-            ).configure_mark(
-                opacity=0.5,
-                color='blue'
+        
+            # Create a bar chart
+            chart = alt.Chart(games, title='Games released per day').mark_bar().encode(
+                x=alt.X('day:T', title='Date'),
+                y=alt.Y('count:Q', title='Number of games'),
+                color=alt.Color('day:T', legend=None)
             )
+        
+            # Save the chart based on website_ids
             if len(self.website_ids) == 3:
                 chart.save('diagrams/chart_sum.png')
             elif len(self.website_ids) == 2:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                chart.save(f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
             else:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
+                chart.save(f'diagrams/chart_{self.website_ids[0]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
@@ -110,7 +107,6 @@ class StatsRetriever():
                          AND g.release_date <= CURRENT_DATE 
                         AND g.website_id IN %s GROUP BY w.website_name ;""", (self.website_ids,))
             games = cur.fetchall()
-            games = pd.DataFrame(games)
             pie_chart = alt.Chart(games, title='Website-game ratio').mark_arc().encode(
                 theta="num_games",
                 color=alt.Color('website_name', scale=alt.Scale(scheme='set2'))
@@ -154,10 +150,10 @@ class StatsRetriever():
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
             elif len(self.website_ids) == 2:
                 pie_chart.save(
-                    f'diagrams/tags_pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                    f'diagrams/tags_pie_chart_{self.website_ids[0]}.png')
             else:
                 pie_chart.save(
-                    f'diagrams/tags_pie_chart_{self.website_ids[0]}.png')
+                    f'diagrams/tags_pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
 
     def top_platform(self) -> str:
         """Returns the top platform name."""
@@ -212,15 +208,15 @@ class StatsRetriever():
                 developer_list.append(developers[x]['developer_name'])
             return developer_list
 
-    def get_website_names(self) -> list[str]:
+    def get_website_names(self) ->list[str]:
         """Returns a list of source website used."""
         with self.conn.cursor() as cur:
-            cur.execute(
-                """SELECT w.website_name FROM website AS w WHERE w.website_id IN %s""", (self.website_ids,))
+            cur.execute("""SELECT website_name FROM website 
+                        WHERE website_id IN %s;""", (self.website_ids,))
             websites = cur.fetchall()
             website_list = []
-            for x in range(len(websites)):
-                website_list.append(websites[x]['website_name'])
+            for website in websites:
+                website_list.append(website['website_name'])
             return website_list
 
 
