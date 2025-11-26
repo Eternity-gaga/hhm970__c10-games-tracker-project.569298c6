@@ -6,43 +6,24 @@ from os import environ
 from datetime import datetime, timedelta
 
 
-def get_games_data(config) -> list[dict]:
+def get_games_data(config) ->list[dict]:
     """Returns games json data."""
-    today_date = str(datetime.now().date())
-    yesterday_date = str((datetime.now()-timedelta(days=1.0)).date())
-    query = """{{
-	Catalog {{
-		searchStore (count:40, sortBy: "releaseDate", sortDir: "DESC",
-								 releaseDate: "[{previous_day},{today}]") {{
-			elements {{
-				title,
-				releaseDate,
-				description,
-				publisherDisplayName,
-				developerDisplayName
-				currentPrice
-				seller {{
-					name
-				}}
-				tags {{
-					name
-					groupName
-				}}
-				categories {{
-					path
-				}}
-			}}
-		}}
-	}}
-}}""".format(previous_day=yesterday_date, today=today_date)
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:123.0) Gecko/20100101 Firefox/123.0"
-    }
-    res = req.post(config["BASE_URL"], json={
-                   "query": query}, headers=headers, timeout=10)
-    game_data = res.json()
-    games = game_data['data']['Catalog']['searchStore']['elements']
-    return games
+    try:
+        # Get API endpoint from config
+        url = config.get('EPIC_GAMES_API_URL')
+        
+        # Make GET request to Epic Games API
+        response = req.get(url)
+        response.raise_for_status()  # Raise exception for bad status codes
+        
+        # Return the JSON data as list of dictionaries
+        return response.json()
+    except req.exceptions.RequestException as e:
+        print(f"Error fetching games data: {e}")
+        return []
+    except ValueError as e:
+        print(f"Error parsing JSON response: {e}")
+        return []
 
 
 def get_game_title(game_obj: dict) -> str:
