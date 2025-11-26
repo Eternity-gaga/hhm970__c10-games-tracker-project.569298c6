@@ -228,7 +228,6 @@ def generate_pdf(config):
     """Creates a summary report of all and individual gaming websites."""
     sum = StatsRetriever(config)
     steam = StatsRetriever(config, (1,))
-    gog = StatsRetriever(config, (2,))
     epic = StatsRetriever(config, (3,))
 
     sum.tag_game_ratio()
@@ -236,7 +235,6 @@ def generate_pdf(config):
     sum.num_games_over_week()
 
     pdfmetrics.registerFont(TTFont('jersey_15', 'Jersey15-Regular.ttf'))
-    c = canvas.Canvas('Weekly_Report.pdf', pagesize=letter)
     c.setFont('jersey_15', 30)
     c.setFillColorRGB(0.6, 0.09, 10.8)
     c.drawString(100, 750, 'GameScraper Weekly Report')
@@ -265,7 +263,6 @@ def generate_pdf(config):
     x = 540
     for tag in sum.top_five_tags():
         c.drawString(50, x, f'- {tag}')
-        x -= 20
 
     c.setFillColorRGB(0.6, 0.50, 30.0)
     c.drawString(50, 420, 'Top Platform:')
@@ -286,7 +283,6 @@ def generate_pdf(config):
     c.setFillColorRGB(0.6, 0.70, 35.0)
     for developer in sum.top_three_developers():
         c.drawString(270, x, f'- {developer}')
-        x -= 20
     x = 100
     c.setFillColorRGB(0.6, 0.50, 30.0)
     c.drawString(50, 120, 'Top 3 Publishers:')
