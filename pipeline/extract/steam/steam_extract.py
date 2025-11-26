@@ -37,9 +37,6 @@ def get_single_platform(game_soup: BeautifulSoup) -> list:
     """Function to get the platforms a game is available on from its URL."""
     platforms = game_soup.findAll(
         'div', class_="sysreq_contents")
-    platform_list = [platform.find(
-        'ul', class_='bb_ul').text for platform in platforms if platform.find(
-            'ul', class_='bb_ul')][0]
     if "Windows" in platform_list:
         return ["Windows"]
     if "mac" in platform_list:
