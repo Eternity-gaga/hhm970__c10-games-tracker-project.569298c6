@@ -17,10 +17,10 @@ class StatsRetriever():
     """This class is responsible for the functionality which allows the user
     to retrieve useful stats about the games database."""
 
-    def __init__(self, config=None, website_id: tuple = (1, 2, 3)) -> None:
+    def __init__(self, config=None, website_id: tuple=(1, 2, 3)) ->None:
         """Initialises DB connection and website IDs."""
-        self.conn = self.get_db_connection(config)
         self.website_ids = website_id
+        self.conn = self.get_db_connection(config)
 
     def get_db_connection(self, config) -> connection:
         """Returns a connection to the database."""
@@ -80,12 +80,6 @@ class StatsRetriever():
             )
             if len(self.website_ids) == 3:
                 chart.save('diagrams/chart_sum.png')
-            elif len(self.website_ids) == 2:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
@@ -117,12 +111,6 @@ class StatsRetriever():
             )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/pie_chart_sum.png')
-            elif len(self.website_ids) == 2:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
     def top_five_tags(self) -> list[str]:
         """Returns the top five tags of this weeks games."""
@@ -320,69 +308,68 @@ def generate_pdf(config):
     c.save()
 
 
-def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, website_id: int, name: str):
+def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever,
+    website_id: int, name: str):
     """Creates individual report text for a website source."""
-    website_stats_retriever.tag_game_ratio()
-    website_stats_retriever.num_games_over_week()
     canvas_obj.setFont('jersey_15', 30)
     canvas_obj.setFillColorRGB(0.6, 0.09, 10.8)
-    canvas_obj.drawString(100, 750, f'GameScraper Weekly Report - {name}')
-    canvas_obj.drawImage('game_scraper_logo.png',
-                         x=520, y=735, width=50, height=50)
-
+    canvas_obj.drawString(100, 750, f'{name} Weekly Report')
+    
     canvas_obj.setFont('jersey_15', 20)
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 680, 'Number of Games released:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(
-        50, 660, f'{website_stats_retriever.total_num_games_released()}')
+    canvas_obj.drawString(50, 660, f'{website_stats_retriever.total_num_games_released()}')
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 640, 'Average Price:')
+    canvas_obj.drawString(50, 640, 'Number of Unique Games released:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(
-        50, 620, f'£ {website_stats_retriever.average_price()}')
+    canvas_obj.drawString(50, 620, f'{website_stats_retriever.num_games_unique_released()}')
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 580, 'Top 5 Tags:')
+    canvas_obj.drawString(50, 600, 'Average Price:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    x = 560
+    canvas_obj.drawString(50, 580, f'£ {website_stats_retriever.average_price()}')
+
+    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
+    canvas_obj.drawString(50, 560, 'Top 5 Tags:')
+    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
+    x = 540
     for tag in website_stats_retriever.top_five_tags():
         canvas_obj.drawString(50, x, f'- {tag}')
         x -= 20
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 440, 'Top Platform:')
+    canvas_obj.drawString(50, 420, 'Top Platform:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(50, 420, f'{website_stats_retriever.top_platform()}')
+    canvas_obj.drawString(50, 400, f'{website_stats_retriever.top_platform()}')
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 380, 'Average Rating:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(
-        50, 360, f'{website_stats_retriever.average_rating()}')
-
-    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
+    canvas_obj.drawString(50, 360, f'{website_stats_retriever.average_rating()}%')
 
     canvas_obj.drawImage(f'diagrams/tags_pie_chart_{website_id}.png',
-                         x=300, y=240, width=280, height=180)
-    x = 300
+                        x=20, y=155, width=280, height=180)
+    canvas_obj.drawString(270, 200, 'Top 3 Developers:')
+    x = 180
+    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
+    for developer in website_stats_retriever.top_three_developers():
+        canvas_obj.drawString(270, x, f'- {developer}')
+        x -= 20
+    
+    x = 100
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 320, 'Top 3 Publishers:')
+    canvas_obj.drawString(50, 120, 'Top 3 Publishers:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
     for publisher in website_stats_retriever.top_three_publishers():
         canvas_obj.drawString(50, x, f'- {publisher}')
         x -= 20
+
     canvas_obj.drawImage(f'diagrams/chart_{website_id}.png', x=350, y=450)
-    x = 160
-    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 200, 'Top 3 Developers:')
-    x = 180
+    canvas_obj.drawImage(f'diagrams/pie_chart_{website_id}.png',
+                        x=320, y=230, width=280, height=180)
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    for developer in website_stats_retriever.top_three_developers():
-        canvas_obj.drawString(50, x, f'- {developer}')
-        x -= 20
-    canvas_obj.setFillColorRGB(0.6, 0.70, 30.0)
     canvas_obj.drawString(300, 20, f'{canvas_obj.getPageNumber()}')
 
 
