@@ -89,8 +89,14 @@ def get_rating(game_dict: dict) -> float:
 
 
 def get_release_date(game_dict: dict) -> datetime:
-    '''Returns a datetime object of the release day.'''
-    return datetime.strptime(game_dict['releaseDate'][:-6], '%Y-%m-%dT%H:%M:%S')
+    """Returns a datetime object of the release day."""
+    try:
+        date_str = game_dict.get('datePublished')
+        if date_str:
+            return datetime.strptime(date_str, '%Y-%m-%d')
+        return None
+    except (ValueError, TypeError):
+        return None
 
 
 def get_platform_ids(platform_str: list) -> list:
