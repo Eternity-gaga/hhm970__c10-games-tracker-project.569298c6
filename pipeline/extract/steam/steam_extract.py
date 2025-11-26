@@ -30,7 +30,7 @@ def get_rating(game_soup: BeautifulSoup) -> float:
         else:
             return 100
 
-        return round((p_num/(p_num+n_num)) * 100, 2)
+        return round(p_num * 100, 2)
 
 
 def get_single_platform(game_soup: BeautifulSoup) -> list:
