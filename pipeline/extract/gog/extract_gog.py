@@ -61,7 +61,7 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     given a game soup.'''
     publishers = [t.text for t in links if 'games?publishers=' in t['href']]
     if len(publishers) > 0:
-        return publishers[0]
+        return publishers[-1]
     return None
 
 
@@ -93,17 +93,15 @@ def get_release_date(game_dict: dict) -> datetime:
     return datetime.strptime(game_dict['releaseDate'][:-6], '%Y-%m-%dT%H:%M:%S')
 
 
-def get_platform_ids(platform_str: list) -> list:
-    '''Returns a list of platform IDs given a
-    list of playable platforms.'''
-    id_list = []
-    if 'windows' in platform_str:
-        id_list.append(1)
-    if 'osx' in platform_str:
-        id_list.append(2)
-    if 'linux' in platform_str:
-        id_list.append(3)
-    return id_list
+def get_platform_ids(platform_str: list) ->list:
+    """Returns a list of platform IDs given a
+    list of playable platforms."""
+    platform_map = {
+        'windows': 1,
+        'mac': 2,
+        'linux': 3
+    }
+    return [platform_map[platform.lower()] for platform in platform_str if platform.lower() in platform_map]
 
 
 def get_title(game_soup_small: BeautifulSoup) -> str:
