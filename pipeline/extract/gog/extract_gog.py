@@ -112,11 +112,14 @@ def get_title(game_soup_small: BeautifulSoup) -> str:
         'div', class_='product-tile__title')['title']
 
 
-def get_description(game_soup: BeautifulSoup) -> str:
-    '''Returns a string description about the game.'''
-    description_soup = game_soup.find(
-        'div', class_='description')
-    return description_soup.text.strip()
+def get_description(game_soup: BeautifulSoup) ->str:
+    """Returns a string description about the game."""
+    description_div = game_soup.find('div', class_='description')
+    if description_div:
+        # Get all text content and clean it up
+        description = description_div.get_text(separator=' ', strip=True)
+        return description
+    return ""
 
 
 def get_game_details(game: BeautifulSoup) -> list:
