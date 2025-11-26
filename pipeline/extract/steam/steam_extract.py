@@ -139,10 +139,6 @@ def get_each_game_details(game_url: str) -> list:
 
 
 def grab_all_games_details(all_web_containers: BeautifulSoup) -> list[list]:
-    """Function to combine all the details of from the search results page
-      returns a list of lists."""
-
-    final_list = []
 
     for container in all_web_containers:
 
@@ -162,6 +158,10 @@ def grab_all_games_details(all_web_containers: BeautifulSoup) -> list[list]:
         sleep(1)
 
     return final_list
+
+    final_list = []
+    """Function to combine all the details of from the search results page
+      returns a list of lists."""
 
 
 def handler(event: dict = None, context=None) -> list[list]:
