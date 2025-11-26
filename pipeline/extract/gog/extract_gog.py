@@ -90,7 +90,7 @@ def get_rating(game_dict: dict) -> float:
 
 def get_release_date(game_dict: dict) -> datetime:
     '''Returns a datetime object of the release day.'''
-    return datetime.strptime(game_dict['releaseDate'][:-6], '%Y-%m-%dT%H:%M:%S')
+    return datetime.strptime(game_dict['releaseDate'][:-5], '%Y-%m-%dT%H:%M:%S')
 
 
 def get_platform_ids(platform_str: list) -> list:
@@ -112,11 +112,14 @@ def get_title(game_soup_small: BeautifulSoup) -> str:
         'div', class_='product-tile__title')['title']
 
 
-def get_description(game_soup: BeautifulSoup) -> str:
-    '''Returns a string description about the game.'''
-    description_soup = game_soup.find(
-        'div', class_='description')
-    return description_soup.text.strip()
+def get_description(game_soup: BeautifulSoup) ->str:
+    """Returns a string description about the game."""
+    description_div = game_soup.find('div', class_='description')
+    if description_div:
+        # Get all text content and clean it up
+        description = description_div.get_text(separator=' ', strip=True)
+        return description
+    return ""
 
 
 def get_game_details(game: BeautifulSoup) -> list:
