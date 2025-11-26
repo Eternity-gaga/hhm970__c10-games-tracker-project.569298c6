@@ -34,11 +34,11 @@ def get_soup(web_address: str) -> BeautifulSoup:
     return BeautifulSoup(res.text, features="html.parser")
 
 
-def get_detail_links(game_soup: BeautifulSoup) -> list:
-    '''Returns a list of detail link class objects for a given
-    game soup.'''
-    return game_soup.find_all(
-        'a', class_='details__link')
+def get_detail_links(game_soup: BeautifulSoup) ->list:
+    """Returns a list of detail link class objects for a given
+    game soup."""
+    """TODO: Implement this function"""
+    return game_soup.find_all('a', class_='details__link')
 
 
 def get_game_data_json(game_soup: BeautifulSoup) -> dict:
