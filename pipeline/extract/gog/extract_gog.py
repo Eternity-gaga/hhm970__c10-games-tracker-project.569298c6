@@ -60,16 +60,17 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     '''Returns a string of the publisher's name,
     given a game soup.'''
     publishers = [t.text for t in links if 'games?publishers=' in t['href']]
-    if len(publishers) > 0:
-        return publishers[0]
     return None
 
 
-def get_tags(game_soup: BeautifulSoup) -> list:
-    '''Returns a list of tags given a game soup.'''
-    tags = game_soup.find_all(
-        'span', class_='details__link-text')
-    return [t.text for t in tags]
+def get_tags(game_soup: BeautifulSoup) ->list:
+    """Returns a list of tags given a game soup."""
+    tags_container = game_soup.find('div', class_='details__content')
+    if not tags_container:
+        return []
+    
+    tag_links = tags_container.find_all('a', href=lambda href: href and 'games?tags=' in href)
+    return [tag.text.strip() for tag in tag_links]
 
 
 def get_price(game_dict: dict) -> float:
@@ -161,18 +162,12 @@ def search_pages_last_day() -> list:
     list of lists of games released less than 24 hours
     ago.'''
     load_dotenv()
-    counter = 1
     games_from_page = req.get(
         f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
     page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
-    game_data_list = get_games_from_page(games_soup)
-    more_pages = True
     while more_pages:
         sleep(1)
         counter += 1
-        games_from_page = req.get(
-            f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
         page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
         games_soup = page_soup.findAll(
             'product-tile', class_='ng-star-inserted')
