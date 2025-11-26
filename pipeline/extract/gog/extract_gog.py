@@ -21,10 +21,7 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
 
     filtered_script = [
         t.text.strip() for t in scripts if PLATFORM_TITLE in str(t)][0]
-    script_dict = [l.split(' = ')
-                   for l in filtered_script.split(';')]
     script_dict = [l for l in script_dict if len(l) == 2]
-    script_dict = {l[0].strip(): l[1] for l in script_dict}
     return list(json.loads(script_dict[PLATFORM_TITLE]).keys())
 
 
@@ -61,7 +58,7 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     given a game soup.'''
     publishers = [t.text for t in links if 'games?publishers=' in t['href']]
     if len(publishers) > 0:
-        return publishers[0]
+        return publishers[-1]
     return None
 
 
@@ -76,7 +73,7 @@ def get_price(game_dict: dict) -> float:
     '''Returns the current price of the game as a float.'''
     try:
         return float(game_dict['offers']['price'])
-    except:
+    except KeyError:
         return 0
 
 
@@ -155,34 +152,39 @@ def get_games_from_page(soup: BeautifulSoup) -> list:
     return recently_released
 
 
-def search_pages_last_day() -> list:
-    '''Searches all pages until the last game on the
+def search_pages_last_day() ->list:
+    """Searches all pages until the last game on the
     page was released more than a day ago.Returns a
     list of lists of games released less than 24 hours
-    ago.'''
-    load_dotenv()
-    counter = 1
-    games_from_page = req.get(
-        f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
-    page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
-    game_data_list = get_games_from_page(games_soup)
-    more_pages = True
-    while more_pages:
-        sleep(1)
-        counter += 1
-        games_from_page = req.get(
-            f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
-        page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-        games_soup = page_soup.findAll(
-            'product-tile', class_='ng-star-inserted')
-        game_data = get_games_from_page(games_soup)
-        if len(game_data) == 0:
-            more_pages = False
-        else:
-            game_data_list = game_data_list.append(game_data)
-
-    return game_data_list
+    ago."""
+    base_url = "https://www.gog.com/en/games?page="
+    page_num = 1
+    all_recent_games = []
+    
+    while True:
+        url = f"{base_url}{page_num}"
+        try:
+            response = req.get(url, timeout=5)
+            soup = BeautifulSoup(response.text, features="html.parser")
+            games = soup.find_all('div', class_='product-tile')
+            
+            if not games:
+                break
+                
+            page_games = get_games_from_page(games)
+            
+            if not page_games:
+                break
+                
+            all_recent_games.extend(page_games)
+            page_num += 1
+            sleep(1)  # Be polite with requests
+            
+        except Exception as e:
+            print(f"Error processing page {page_num}: {e}")
+            break
+            
+    return all_recent_games
 
 
 def handler(event: dict = None, context=None) -> list[list]:
