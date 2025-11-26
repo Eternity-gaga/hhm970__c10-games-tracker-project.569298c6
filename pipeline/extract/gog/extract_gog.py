@@ -14,23 +14,32 @@ from bs4.element import Tag
 PLATFORM_TITLE = 'window.productcardData.cardProductSystemRequirements'
 
 
-def get_platforms(game_soup: BeautifulSoup) -> list:
-    '''Returns a list of platforms that the game can be run on.'''
-    scripts = (game_soup.find_all(
-        'script'))
-
-    filtered_script = [
-        t.text.strip() for t in scripts if PLATFORM_TITLE in str(t)][0]
-    script_dict = [l.split(' = ')
-                   for l in filtered_script.split(';')]
-    script_dict = [l for l in script_dict if len(l) == 2]
-    script_dict = {l[0].strip(): l[1] for l in script_dict}
-    return list(json.loads(script_dict[PLATFORM_TITLE]).keys())
+def get_platforms(game_soup: BeautifulSoup) ->list:
+    """Returns a list of platforms that the game can be run on."""
+    script_tags = game_soup.find_all('script')
+    for script in script_tags:
+        if PLATFORM_TITLE in script.text:
+            # Extract the JSON data from the script
+            start_index = script.text.find(PLATFORM_TITLE) + len(PLATFORM_TITLE)
+            end_index = script.text.find('};', start_index) + 1
+            json_str = script.text[start_index:end_index].strip(' =')
+            platform_data = json.loads(json_str)
+            
+            # Get the platforms from the JSON data
+            platforms = []
+            if 'windows' in platform_data:
+                platforms.append('windows')
+            if 'osx' in platform_data:
+                platforms.append('osx')
+            if 'linux' in platform_data:
+                platforms.append('linux')
+            return platforms
+    return []
 
 
 def get_soup(web_address: str) -> BeautifulSoup:
     '''Returns a soup object for a game given the web address.'''
-    res = req.get(web_address, timeout=5)
+    res = req.get(web_address)
     return BeautifulSoup(res.text, features="html.parser")
 
 
@@ -41,10 +50,12 @@ def get_detail_links(game_soup: BeautifulSoup) -> list:
         'a', class_='details__link')
 
 
-def get_game_data_json(game_soup: BeautifulSoup) -> dict:
-    '''Returns a JSON object about a given game soup.'''
-    return json.loads(game_soup.find(
-        'script', type='application/ld+json').text)
+def get_game_data_json(game_soup: BeautifulSoup) ->dict:
+    """Returns a JSON object about a given game soup."""
+    script_tag = game_soup.find('script', type='application/ld+json')
+    if script_tag:
+        return json.loads(script_tag.string)
+    return {}
 
 
 def get_developer(links: list[BeautifulSoup]) -> str:
