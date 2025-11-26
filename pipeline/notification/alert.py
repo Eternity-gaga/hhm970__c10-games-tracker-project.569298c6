@@ -40,14 +40,19 @@ def send_sns(topic: str, games: list, config) -> None:
     print(f'sent {topic} email')
 
 
-def format_games_into_list(games: list) -> list:
-    '''Takes a list of lists of list and formats this
+def format_games_into_list(games: list) ->list:
+    """Takes a list of lists of list and formats this
     for easy manipulation. Returns a list of games with their
-    titles, descriptions and tags.'''
-    single_list = []
-    for list in games:
-        single_list += list
-    return [[l[0], l[1], l[8]] for l in single_list]
+    titles, descriptions and tags."""
+    formatted_games = []
+    for game in games:
+        # Assuming each game is a list with at least 3 elements:
+        # title, description, and tags (which might be a list itself)
+        title = game[0]
+        description = game[1]
+        tags = game[2] if len(game) > 2 else []
+        formatted_games.append([title, description, tags])
+    return formatted_games
 
 
 def format_games_into_string(games: list) -> str:
@@ -66,7 +71,6 @@ def handler(event=None, context=None):
 
     topics = list(TAG_ARNS.keys())
     for topic in topics:
-        games_list = [l for l in games_formatted if topic in l[2]]
 
         if None not in games_list and len(games_list) > 0:
             games_string = format_games_into_string(games_list)
