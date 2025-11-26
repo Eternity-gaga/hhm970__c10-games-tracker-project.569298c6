@@ -103,10 +103,6 @@ def get_platform_ids(game_tags: list[str]) -> list[int]:
 def remove_platforms_from_tags(game_tags: list[str]) -> list[str]:
     """Removes platform(s) from game tags list."""
     platforms = ['Windows', 'Mac OS']
-
-    for platform in platforms:
-        if platform in game_tags:
-            game_tags.remove(platform)
     return game_tags
 
 
