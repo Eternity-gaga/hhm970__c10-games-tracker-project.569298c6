@@ -80,12 +80,6 @@ class StatsRetriever():
             )
             if len(self.website_ids) == 3:
                 chart.save('diagrams/chart_sum.png')
-            elif len(self.website_ids) == 2:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
@@ -120,7 +114,7 @@ class StatsRetriever():
             elif len(self.website_ids) == 2:
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
+            elif len(self.website_ids) == 1:
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
@@ -168,8 +162,8 @@ class StatsRetriever():
                         AND g.release_date <= CURRENT_DATE AND g.website_id IN %s)
                         GROUP BY p.platform_name ORDER BY count(*) DESC LIMIT 1;
                         """, (self.website_ids,))
-            platform = cur.fetchone()['platform_name']
-            return platform
+            platform = cur.fetchone()
+            return platform['platform_name']
 
     def average_rating(self) -> float:
         """Returns the average rating of this weeks games."""
