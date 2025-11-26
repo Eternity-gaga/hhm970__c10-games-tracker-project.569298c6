@@ -45,14 +45,13 @@ class StatsRetriever():
             num_games = cur.fetchone()['count']
             return num_games
 
-    def total_num_games_released(self) -> int:
+    def total_num_games_released(self) ->int:
         """Returns the total number of games released this week (including duplicates)."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT count(name)
-                        FROM game AS g
-                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s
-                        """, (self.website_ids,))
+            cur.execute("""SELECT count(g.name)
+                          FROM game AS g
+                          WHERE release_date >= CURRENT_DATE - INTERVAL '7 days'
+                          AND release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
             num_games = cur.fetchone()['count']
             return num_games
 
@@ -87,17 +86,15 @@ class StatsRetriever():
                 chart.save(
                     f'diagrams/chart_{self.website_ids[0]}.png')
 
-    def average_price(self) -> int:
+    def average_price(self) ->int:
         """Returns the average price of the games from the week."""
         with self.conn.cursor() as cur:
-            cur.execute(
-                """SELECT ROUND(AVG(CAST(g.price AS numeric)), 2)
-                AS avg_price FROM game AS g
-                WHERE
-                g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
+            cur.execute("""SELECT ROUND(AVG(price)) AS avg_price
+                        FROM game AS g
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
             avg_price = cur.fetchone()['avg_price']
-            return avg_price
+            return avg_price if avg_price is not None else 0
 
     def num_games_per_website(self):
         """Returns a pie chart of the number of games released according to website."""
@@ -119,10 +116,10 @@ class StatsRetriever():
                 pie_chart.save('diagrams/pie_chart_sum.png')
             elif len(self.website_ids) == 2:
                 pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
             else:
                 pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
+                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
 
     def top_five_tags(self) -> list[str]:
         """Returns the top five tags of this weeks games."""
@@ -154,10 +151,10 @@ class StatsRetriever():
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
             elif len(self.website_ids) == 2:
                 pie_chart.save(
-                    f'diagrams/tags_pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                    f'diagrams/tags_pie_chart_{self.website_ids[0]}.png')
             else:
                 pie_chart.save(
-                    f'diagrams/tags_pie_chart_{self.website_ids[0]}.png')
+                    f'diagrams/tags_pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
 
     def top_platform(self) -> str:
         """Returns the top platform name."""
