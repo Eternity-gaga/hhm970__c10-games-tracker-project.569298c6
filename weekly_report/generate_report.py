@@ -159,17 +159,20 @@ class StatsRetriever():
                 pie_chart.save(
                     f'diagrams/tags_pie_chart_{self.website_ids[0]}.png')
 
-    def top_platform(self) -> str:
+    def top_platform(self) ->str:
         """Returns the top platform name."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT p.platform_name, count(*) from platform AS p
-                         INNER JOIN platform_assignment AS pa ON(p.platform_id=pa.platform_id) WHERE pa.game_id IN
-                        (SELECT game_id from game AS g WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s)
-                        GROUP BY p.platform_name ORDER BY count(*) DESC LIMIT 1;
-                        """, (self.website_ids,))
-            platform = cur.fetchone()['platform_name']
-            return platform
+            cur.execute("""SELECT p.platform_name, count(*) AS num_games 
+                          FROM game AS g
+                          LEFT JOIN platform AS p ON (g.platform_id = p.platform_id)
+                          WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                          AND g.release_date <= CURRENT_DATE 
+                          AND g.website_id IN %s
+                          GROUP BY p.platform_name 
+                          ORDER BY num_games DESC 
+                          LIMIT 1;""", (self.website_ids,))
+            platform = cur.fetchone()
+            return platform['platform_name'] if platform else "No platforms found"
 
     def average_rating(self) -> float:
         """Returns the average rating of this weeks games."""
