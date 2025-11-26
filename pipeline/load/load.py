@@ -43,7 +43,7 @@ def get_game_id_from_inputted_game(inputted_game: list,
     """Given a game that has already been inputted into the database, return its
     matched game_id entry in the database."""
     cursor.execute("""SELECT game_id FROM game
-                        WHERE name = %s""", (inputted_game[0],))
+                        WHERE name LIKE %s""", (inputted_game[0],))
 
     game_id = cursor.fetchone()['game_id']
 
