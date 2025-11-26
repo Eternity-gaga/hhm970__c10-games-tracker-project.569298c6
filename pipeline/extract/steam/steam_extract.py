@@ -80,13 +80,13 @@ def get_developer(game_soup: BeautifulSoup) -> str:
 
 
 def get_publisher(game_soup: BeautifulSoup) -> str:
-    """Function to get the publisher of a game from its URL."""
-    pub = game_soup.find_all('div', class_='dev_row')
-    pub_list = [x.text.split('\n') for x in pub]
     for each in pub_list:
         if 'Publisher:' in each:
             return each[-2].strip()
     return None
+    pub_list = [x.text.split('\n') for x in pub]
+    pub = game_soup.find_all('div', class_='dev_row')
+    """Function to get the publisher of a game from its URL."""
 
 
 def get_name_price_date(container: BeautifulSoup) -> list:
