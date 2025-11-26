@@ -95,25 +95,12 @@ def get_pub_id(input_game: list, cursor: connection.cursor) -> RealDictRow:
     return publisher_id_match
 
 
-def input_game_pub_get_pub_id(input_game: list, conn: connection) -> int:
+def input_game_pub_get_pub_id(input_game: list, conn: connection) ->int:
     """For each game in our input data, we check if its associated publisher is in the
     publisher table. If not, we input it into the publisher table.
     Returns the publisher_id entry from the given publisher name."""
-
-    with conn.cursor() as cur:
-
-        publisher_id_match = get_pub_id(input_game, cur)
-
-        if publisher_id_match is None:
-
-            cur.execute("""INSERT INTO publisher (publisher_name)
-                    VALUES (%s)""", (input_game[4],))
-
-            publisher_id_match = get_pub_id(input_game, cur)
-
-    conn.commit()
-
-    return publisher_id_match['publisher_id']
+    """TODO: Implement this function"""
+    pass
 
 
 def input_game_into_db(game_data: list[list], conn: connection) -> None:
