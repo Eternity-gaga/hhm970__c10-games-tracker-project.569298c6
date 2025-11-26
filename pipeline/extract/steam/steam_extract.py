@@ -60,7 +60,7 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
 
         for i in range(len(platforms)):
             if "Linux" in platforms[i]:
-                platforms[i] = "Linux"
+                pass
         return platforms
     else:
         return get_single_platform(game_soup)
