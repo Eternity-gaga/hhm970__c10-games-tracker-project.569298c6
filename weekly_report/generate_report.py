@@ -177,8 +177,8 @@ class StatsRetriever():
             cur.execute("""SELECT ROUND(AVG(CAST(rating AS numeric)), 2)
                 AS avg_rating
                         FROM game AS g
-                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
+                        WHERE g.release_date >= CURRENT_DATE
+                        AND g.release_date <= CURRENT_DATE - INTERVAL '7 days' AND g.website_id IN %s;""", (self.website_ids,))
             rating = cur.fetchone()['avg_rating']
             return rating
 
