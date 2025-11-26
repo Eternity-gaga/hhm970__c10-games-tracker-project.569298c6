@@ -21,10 +21,7 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
 
     filtered_script = [
         t.text.strip() for t in scripts if PLATFORM_TITLE in str(t)][0]
-    script_dict = [l.split(' = ')
-                   for l in filtered_script.split(';')]
     script_dict = [l for l in script_dict if len(l) == 2]
-    script_dict = {l[0].strip(): l[1] for l in script_dict}
     return list(json.loads(script_dict[PLATFORM_TITLE]).keys())
 
 
@@ -38,7 +35,7 @@ def get_detail_links(game_soup: BeautifulSoup) -> list:
     '''Returns a list of detail link class objects for a given
     game soup.'''
     return game_soup.find_all(
-        'a', class_='details__link')
+        'a', class_='details__link', href=True)
 
 
 def get_game_data_json(game_soup: BeautifulSoup) -> dict:
@@ -68,7 +65,7 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
 def get_tags(game_soup: BeautifulSoup) -> list:
     '''Returns a list of tags given a game soup.'''
     tags = game_soup.find_all(
-        'span', class_='details__link-text')
+        'span', class_='details__link-text-wrong')
     return [t.text for t in tags]
 
 
@@ -108,8 +105,10 @@ def get_platform_ids(platform_str: list) -> list:
 
 def get_title(game_soup_small: BeautifulSoup) -> str:
     '''Returns a string of the game's name.'''
-    return game_soup_small.find(
-        'div', class_='product-tile__title')['title']
+    element = game_soup_small.find('div', class_='product-tile__title')
+    if element:
+        return element.get('title', '')
+    return ''
 
 
 def get_description(game_soup: BeautifulSoup) -> str:

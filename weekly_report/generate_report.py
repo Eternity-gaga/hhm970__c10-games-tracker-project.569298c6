@@ -51,7 +51,7 @@ class StatsRetriever():
             cur.execute("""SELECT count(name)
                         FROM game AS g
                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s
+                        AND g.release_date < CURRENT_DATE AND g.website_id IN %s
                         """, (self.website_ids,))
             num_games = cur.fetchone()['count']
             return num_games
@@ -62,7 +62,7 @@ class StatsRetriever():
             cur.execute("""SELECT count(g.name), g.release_date
                             FROM game AS g
                             WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                            AND g.release_date <= CURRENT_DATE AND g.website_id IN %s GROUP BY g.release_date;
+                            AND g.release_date < CURRENT_DATE AND g.website_id IN %s GROUP BY g.release_date;
                             """, (self.website_ids,))
             games = cur.fetchall()
             games = pd.DataFrame(games)
@@ -82,10 +82,10 @@ class StatsRetriever():
                 chart.save('diagrams/chart_sum.png')
             elif len(self.website_ids) == 2:
                 chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                    f'diagrams/chart_{self.website_ids[0]}.png')
             else:
                 chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
+                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
@@ -101,28 +101,6 @@ class StatsRetriever():
 
     def num_games_per_website(self):
         """Returns a pie chart of the number of games released according to website."""
-        with self.conn.cursor() as cur:
-            cur.execute("""SELECT w.website_name, count(*) AS num_games
-                         FROM game as g
-                         LEFT JOIN website AS w
-                        ON (g.website_id = w.website_id)
-                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                         AND g.release_date <= CURRENT_DATE 
-                        AND g.website_id IN %s GROUP BY w.website_name ;""", (self.website_ids,))
-            games = cur.fetchall()
-            games = pd.DataFrame(games)
-            pie_chart = alt.Chart(games, title='Website-game ratio').mark_arc().encode(
-                theta="num_games",
-                color=alt.Color('website_name', scale=alt.Scale(scheme='set2'))
-            )
-            if len(self.website_ids) == 3:
-                pie_chart.save('diagrams/pie_chart_sum.png')
-            elif len(self.website_ids) == 2:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
     def top_five_tags(self) -> list[str]:
         """Returns the top five tags of this weeks games."""
@@ -140,16 +118,26 @@ class StatsRetriever():
     def tag_game_ratio(self):
         """Returns the proportion of tags in the form of a pie-chart."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT t.tag_name, count(*) from tag AS t INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) WHERE gt.game_id IN
-                        (SELECT game_id from game AS g WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s) GROUP BY t.tag_name ORDER BY count(*) DESC LIMIT 5;
+            cur.execute("""SELECT t.tag_name, count(*) AS tag_count from tag AS t 
+                        INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) 
+                        WHERE gt.game_id IN
+                        (SELECT game_id from game AS g 
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE 
+                        AND g.website_id IN %s) 
+                        GROUP BY t.tag_name ORDER BY tag_count DESC;
                         """, (self.website_ids,))
             tags = cur.fetchall()
             tags = pd.DataFrame(tags)
-            pie_chart = alt.Chart(tags, title='Tag-game ratio').mark_arc().encode(
-                theta="count",
+        
+            pie_chart = alt.Chart(tags, title='Tag distribution').mark_arc().encode(
+                theta="tag_count",
                 color=alt.Color('tag_name', scale=alt.Scale(scheme='set2'))
+            ).properties(
+                width=200,
+                height=150
             )
+        
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
             elif len(self.website_ids) == 2:
@@ -159,17 +147,20 @@ class StatsRetriever():
                 pie_chart.save(
                     f'diagrams/tags_pie_chart_{self.website_ids[0]}.png')
 
-    def top_platform(self) -> str:
+    def top_platform(self) ->str:
         """Returns the top platform name."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT p.platform_name, count(*) from platform AS p
-                         INNER JOIN platform_assignment AS pa ON(p.platform_id=pa.platform_id) WHERE pa.game_id IN
-                        (SELECT game_id from game AS g WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s)
-                        GROUP BY p.platform_name ORDER BY count(*) DESC LIMIT 1;
-                        """, (self.website_ids,))
-            platform = cur.fetchone()['platform_name']
-            return platform
+            cur.execute("""SELECT p.platform_name, count(*) AS num_games 
+                          FROM game AS g
+                          LEFT JOIN platform AS p ON (g.platform_id = p.platform_id)
+                          WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                          AND g.release_date <= CURRENT_DATE 
+                          AND g.website_id IN %s
+                          GROUP BY p.platform_name 
+                          ORDER BY num_games DESC 
+                          LIMIT 1;""", (self.website_ids,))
+            platform = cur.fetchone()
+            return platform['platform_name'] if platform else "No platforms found"
 
     def average_rating(self) -> float:
         """Returns the average rating of this weeks games."""
