@@ -94,10 +94,6 @@ def get_name_price_date(container: BeautifulSoup) -> list:
       title, price and date of a game from its from the search page."""
     title = container.find('span', {'class': 'title'}).text
     price = container.find('div', {'class': "discount_final_price"}).text
-    if price == "Free":
-        float_price = 0.00
-    else:
-        float_price = float(price[1:])
     release_date = container.find(
         'div', {'class': "col search_released responsive_secondrow"}).text
 
