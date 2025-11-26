@@ -43,8 +43,13 @@ def get_detail_links(game_soup: BeautifulSoup) -> list:
 
 def get_game_data_json(game_soup: BeautifulSoup) -> dict:
     '''Returns a JSON object about a given game soup.'''
-    return json.loads(game_soup.find(
-        'script', type='application/ld+json').text)
+    script_tag = game_soup.find('script', type='application/ld+json')
+    if script_tag:
+        try:
+            return json.loads(script_tag.text)
+        except:
+            pass
+    return {}
 
 
 def get_developer(links: list[BeautifulSoup]) -> str:
@@ -68,7 +73,7 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
 def get_tags(game_soup: BeautifulSoup) -> list:
     '''Returns a list of tags given a game soup.'''
     tags = game_soup.find_all(
-        'span', class_='details__link-text')
+        'span', class_='details__link-text-wrong')
     return [t.text for t in tags]
 
 
@@ -106,10 +111,11 @@ def get_platform_ids(platform_str: list) -> list:
     return id_list
 
 
-def get_title(game_soup_small: BeautifulSoup) -> str:
-    '''Returns a string of the game's name.'''
-    return game_soup_small.find(
-        'div', class_='product-tile__title')['title']
+def get_title(game_soup_small: BeautifulSoup) ->str:
+    """Returns a string of the game's name."""
+    """TODO: Implement this function"""
+    title_element = game_soup_small.find('a', class_='product-tile product-tile--grid')
+    return title_element['title']
 
 
 def get_description(game_soup: BeautifulSoup) -> str:
