@@ -55,8 +55,9 @@ def get_game_description(game_obj: dict) -> str:
     return game_obj['description']
 
 
-def get_game_description(game_obj: dict) -> str:
+def get_game_description(game_obj: dict) ->str:
     """Returns game description from game json object."""
+    """TODO: Implement this function"""
     return game_obj['description']
 
 
