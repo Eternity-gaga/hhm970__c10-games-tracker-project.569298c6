@@ -116,7 +116,7 @@ def get_description(game_soup: BeautifulSoup) -> str:
     '''Returns a string description about the game.'''
     description_soup = game_soup.find(
         'div', class_='description')
-    return description_soup.text.strip()
+    return '' if description_soup else description_soup.text.strip()
 
 
 def get_game_details(game: BeautifulSoup) -> list:
