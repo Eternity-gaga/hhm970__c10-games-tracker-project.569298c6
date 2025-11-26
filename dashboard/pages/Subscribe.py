@@ -33,17 +33,21 @@ def verify_email(email_address: str, config):
 
 
 def subscribe_to_topic(email_address: str, config, topic_name: str):
-    '''Subscribes a given email to a given topic.'''
+    """Subscribes a given email to a given topic."""
     sns = client(
-        "sns", aws_access_key_id=config["AWS_KEY"], aws_secret_access_key=config["AWS_SECRET"], region_name=config['AWS_REGION'])
-
-    result = sns.subscribe(
-        TopicArn=TAG_ARNS[topic_name],
-        Protocol='email',
-        Endpoint=email_address,
-        ReturnSubscriptionArn=True
+        "sns", 
+        aws_access_key_id=config["AWS_KEY"], 
+        aws_secret_access_key=config["AWS_SECRET"], 
+        region_name=config['AWS_REGION']
     )
-    return result
+    
+    topic_arn = TAG_ARNS[topic_name]
+    response = sns.subscribe(
+        TopicArn=topic_arn,
+        Protocol='email',
+        Endpoint=email_address
+    )
+    return response
 
 
 if __name__ == "__main__":
