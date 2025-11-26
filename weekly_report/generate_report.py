@@ -196,15 +196,13 @@ class StatsRetriever():
                 publisher_list.append(publishers[x]['publisher_name'])
             return publisher_list
 
-    def top_three_developers(self) -> list[str]:
+    def top_three_developers(self) ->list[str]:
         """Returns the top three game developers of this week."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT d.developer_name, count(*) AS num_games FROM game as g
-                         LEFT JOIN developer AS d
-                         ON (g.developer_id = d.developer_id)
-                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                         AND g.release_date <= CURRENT_DATE
-                        AND g.website_id IN %s
+            cur.execute("""SELECT d.developer_name, count(*) AS num_games FROM game as g 
+                        LEFT JOIN developer AS d ON (g.developer_id = d.developer_id) 
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s
                         GROUP BY d.developer_name ORDER BY count(*) DESC LIMIT 3;""", (self.website_ids,))
             developers = cur.fetchall()
             developer_list = []
