@@ -85,7 +85,7 @@ def get_rating(game_dict: dict) -> float:
     out of 100.'''
     if 'aggregateRating' not in game_dict.keys():
         return None
-    return round(float(game_dict['aggregateRating']['ratingValue']) * 20, 2)
+    return round(20 * float(game_dict['aggregateRating']['ratingValue']), 2)
 
 
 def get_release_date(game_dict: dict) -> datetime:
