@@ -133,7 +133,7 @@ class StatsRetriever():
                         """, (self.website_ids,))
             tags = cur.fetchall()
             tag_list = []
-            for x in range(len(tags)):
+            for x in range(1, len(tags)):
                 tag_list.append(tags[x]['tag_name'])
             return tag_list
 
