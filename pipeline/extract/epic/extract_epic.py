@@ -110,19 +110,30 @@ def remove_platforms_from_tags(game_tags: list[str]) -> list[str]:
     return game_tags
 
 
-def get_game_details(game_obj: dict) -> list:
+def get_game_details(game_obj: dict) ->list:
     """Returns list of relevant details from game json object."""
+    """TODO: Implement this function"""
     title = get_game_title(game_obj)
     description = get_game_description(game_obj)
-    tags_with_platform = get_tags(game_obj)
-    platform_ids = get_platform_ids(tags_with_platform)
-    tags = remove_platforms_from_tags(tags_with_platform)
+    tags = get_tags(game_obj)
     developer = get_developer(game_obj)
     publisher = get_publisher(game_obj)
     price = get_price(game_obj)
     release_date = get_release_date(game_obj)
-    return [title, description, price, developer, publisher,
-            release_date, None, 3, tags, platform_ids]
+    platform_ids = get_platform_ids(tags)
+    cleaned_tags = remove_platforms_from_tags(tags)
+    
+    return [
+        title,
+        description,
+        tags,
+        developer,
+        publisher,
+        price,
+        release_date,
+        platform_ids,
+        cleaned_tags
+    ]
 
 
 def get_all_games_details(games_obj: dict) -> list:
