@@ -22,15 +22,13 @@ class StatsRetriever():
         self.conn = self.get_db_connection(config)
         self.website_ids = website_id
 
-    def get_db_connection(self, config) -> connection:
+    def get_db_connection(self, config) ->connection:
         """Returns a connection to the database."""
-
         return connect(
-            dbname=config["DB_NAME"],
-            user=config["DB_USER"],
-            password=config["DB_PASSWORD"],
-            host=config["DB_HOST"],
-            port=config["DB_PORT"],
+            host=config['DB_HOST'],
+            database=config['DB_NAME'],
+            user=config['DB_USER'],
+            password=config['DB_PASSWORD'],
             cursor_factory=RealDictCursor
         )
 
@@ -82,10 +80,10 @@ class StatsRetriever():
                 chart.save('diagrams/chart_sum.png')
             elif len(self.website_ids) == 2:
                 chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                    f'diagrams/chart_{self.website_ids[0]}.png')
             else:
                 chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
+                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
@@ -101,28 +99,6 @@ class StatsRetriever():
 
     def num_games_per_website(self):
         """Returns a pie chart of the number of games released according to website."""
-        with self.conn.cursor() as cur:
-            cur.execute("""SELECT w.website_name, count(*) AS num_games
-                         FROM game as g
-                         LEFT JOIN website AS w
-                        ON (g.website_id = w.website_id)
-                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                         AND g.release_date <= CURRENT_DATE 
-                        AND g.website_id IN %s GROUP BY w.website_name ;""", (self.website_ids,))
-            games = cur.fetchall()
-            games = pd.DataFrame(games)
-            pie_chart = alt.Chart(games, title='Website-game ratio').mark_arc().encode(
-                theta="num_games",
-                color=alt.Color('website_name', scale=alt.Scale(scheme='set2'))
-            )
-            if len(self.website_ids) == 3:
-                pie_chart.save('diagrams/pie_chart_sum.png')
-            elif len(self.website_ids) == 2:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
     def top_five_tags(self) -> list[str]:
         """Returns the top five tags of this weeks games."""
@@ -147,8 +123,8 @@ class StatsRetriever():
             tags = cur.fetchall()
             tags = pd.DataFrame(tags)
             pie_chart = alt.Chart(tags, title='Tag-game ratio').mark_arc().encode(
-                theta="count",
-                color=alt.Color('tag_name', scale=alt.Scale(scheme='set2'))
+                theta="1",
+                color=alt.Color('0', scale=alt.Scale(scheme='set2'))
             )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
@@ -171,16 +147,17 @@ class StatsRetriever():
             platform = cur.fetchone()['platform_name']
             return platform
 
-    def average_rating(self) -> float:
+    def average_rating(self) ->float:
         """Returns the average rating of this weeks games."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT ROUND(AVG(CAST(rating AS numeric)), 2)
-                AS avg_rating
-                        FROM game AS g
-                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
-            rating = cur.fetchone()['avg_rating']
-            return rating
+            cur.execute(
+                """SELECT ROUND(AVG(CAST(g.rating AS numeric)), 2)
+                AS avg_rating FROM game AS g
+                WHERE
+                g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
+            avg_rating = cur.fetchone()['avg_rating']
+            return avg_rating
 
     def top_three_publishers(self) -> list[str]:
         """Returns the top three game publishers of this week."""
