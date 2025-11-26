@@ -61,7 +61,7 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     given a game soup.'''
     publishers = [t.text for t in links if 'games?publishers=' in t['href']]
     if len(publishers) > 0:
-        return publishers[0]
+        return publishers[-1]
     return None
 
 
@@ -93,17 +93,15 @@ def get_release_date(game_dict: dict) -> datetime:
     return datetime.strptime(game_dict['releaseDate'][:-6], '%Y-%m-%dT%H:%M:%S')
 
 
-def get_platform_ids(platform_str: list) -> list:
-    '''Returns a list of platform IDs given a
-    list of playable platforms.'''
-    id_list = []
-    if 'windows' in platform_str:
-        id_list.append(1)
-    if 'osx' in platform_str:
-        id_list.append(2)
-    if 'linux' in platform_str:
-        id_list.append(3)
-    return id_list
+def get_platform_ids(platform_str: list) ->list:
+    """Returns a list of platform IDs given a
+    list of playable platforms."""
+    platform_map = {
+        'windows': 1,
+        'mac': 2,
+        'linux': 3
+    }
+    return [platform_map[platform.lower()] for platform in platform_str if platform.lower() in platform_map]
 
 
 def get_title(game_soup_small: BeautifulSoup) -> str:
@@ -161,18 +159,12 @@ def search_pages_last_day() -> list:
     list of lists of games released less than 24 hours
     ago.'''
     load_dotenv()
-    counter = 1
     games_from_page = req.get(
         f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
     page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
-    game_data_list = get_games_from_page(games_soup)
-    more_pages = True
     while more_pages:
         sleep(1)
         counter += 1
-        games_from_page = req.get(
-            f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
         page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
         games_soup = page_soup.findAll(
             'product-tile', class_='ng-star-inserted')
