@@ -60,13 +60,10 @@ def get_game_description(game_obj: dict) -> str:
     return game_obj['description']
 
 
-def get_tags(game_obj: dict) -> list[str]:
+def get_tags(game_obj: dict) ->list[str]:
     """Returns tag ids from game json object."""
-    game_tags = []
-    tags = game_obj['tags']
-    for tag in tags:
-        game_tags.append(tag['name'])
-    return game_tags
+    """TODO: Implement this function"""
+    return [tag['name'] for tag in game_obj['tags']]
 
 
 def get_developer(game_obj: dict) -> str:
