@@ -158,7 +158,7 @@ def grab_all_games_details(all_web_containers: BeautifulSoup) -> list[list]:
         description = detail_list.pop(0)
         name_price_date_list.append(name_price_date_list[1])
         name_price_date_list[1] = description
-        final_list.append(name_price_date_list + detail_list)
+        final_list.append(detail_list + name_price_date_list)
         sleep(1)
 
     return final_list
