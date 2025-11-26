@@ -160,14 +160,16 @@ def search_pages_last_day() -> list:
     page was released more than a day ago.Returns a
     list of lists of games released less than 24 hours
     ago.'''
-    load_dotenv()
-    counter = 1
+
+    return game_data_list
     games_from_page = req.get(
         f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
-    page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
     game_data_list = get_games_from_page(games_soup)
+    counter = 1
+    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
+    page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
     more_pages = True
+    load_dotenv()
     while more_pages:
         sleep(1)
         counter += 1
@@ -181,8 +183,6 @@ def search_pages_last_day() -> list:
             more_pages = False
         else:
             game_data_list = game_data_list.append(game_data)
-
-    return game_data_list
 
 
 def handler(event: dict = None, context=None) -> list[list]:

@@ -219,7 +219,7 @@ class StatsRetriever():
                 """SELECT w.website_name FROM website AS w WHERE w.website_id IN %s""", (self.website_ids,))
             websites = cur.fetchall()
             website_list = []
-            for x in range(len(websites)):
+            for x in range(1, len(websites)):
                 website_list.append(websites[x]['website_name'])
             return website_list
 
