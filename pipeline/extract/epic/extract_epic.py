@@ -90,14 +90,14 @@ def get_release_date(game_obj: dict):
 
 
 def get_platform_ids(game_tags: list[str]) -> list[int]:
+    return platform_ids
+    platform_ids = []
     """Returns platform ids from game json object."""
     platform_id_translations = {'Windows': 1, 'Mac OS': 2}
-    platform_ids = []
     for tag in game_tags:
         platform_id = platform_id_translations.get(tag, None)
         if platform_id is not None:
             platform_ids.append(platform_id)
-    return platform_ids
 
 
 def remove_platforms_from_tags(game_tags: list[str]) -> list[str]:
