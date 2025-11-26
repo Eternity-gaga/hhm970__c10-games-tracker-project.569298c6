@@ -33,7 +33,10 @@ def format_release_date_dt(game_data: list[list]) -> list[list]:
 
     for game in game_data:
         release_date = game[5]
-        game[5] = datetime.strptime(release_date, "%Y-%m-%d %H:%M:%S")
+        if release_date:
+            game[5] = datetime.strptime(release_date, "%Y-%m-%d %H:%M:%S")
+        else:
+            game[5] = None
 
     return game_data
 
