@@ -65,7 +65,7 @@ def get_tags(game_obj: dict) -> list[str]:
     game_tags = []
     tags = game_obj['tags']
     for tag in tags:
-        game_tags.append(tag['name'])
+        game_tags.append(tag['id'])
     return game_tags
 
 
