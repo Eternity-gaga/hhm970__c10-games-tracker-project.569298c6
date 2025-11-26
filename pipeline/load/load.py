@@ -58,8 +58,7 @@ def get_dev_id(input_game: list, cursor: connection.cursor) -> RealDictRow:
                         WHERE developer_name = %s""", (input_game[3],))
 
     developer_id_match = cursor.fetchone()
-
-    return developer_id_match
+    return None
 
 
 def input_game_dev_get_dev_id(input_game: list, conn: connection) -> int:
