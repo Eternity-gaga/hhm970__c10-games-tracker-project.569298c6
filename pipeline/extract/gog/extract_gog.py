@@ -41,10 +41,12 @@ def get_detail_links(game_soup: BeautifulSoup) -> list:
         'a', class_='details__link')
 
 
-def get_game_data_json(game_soup: BeautifulSoup) -> dict:
-    '''Returns a JSON object about a given game soup.'''
-    return json.loads(game_soup.find(
-        'script', type='application/ld+json').text)
+def get_game_data_json(game_soup: BeautifulSoup) ->dict:
+    """Returns a JSON object about a given game soup."""
+    script_tag = game_soup.find('script', type='application/ld+json')
+    if script_tag:
+        return json.loads(script_tag.string)
+    return {}
 
 
 def get_developer(links: list[BeautifulSoup]) -> str:
@@ -65,11 +67,14 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     return None
 
 
-def get_tags(game_soup: BeautifulSoup) -> list:
-    '''Returns a list of tags given a game soup.'''
-    tags = game_soup.find_all(
-        'span', class_='details__link-text')
-    return [t.text for t in tags]
+def get_tags(game_soup: BeautifulSoup) ->list:
+    """Returns a list of tags given a game soup."""
+    tags_container = game_soup.find('div', class_='details__content')
+    if not tags_container:
+        return []
+    
+    tag_links = tags_container.find_all('a', href=lambda href: href and 'games?tags=' in href)
+    return [tag.text.strip() for tag in tag_links]
 
 
 def get_price(game_dict: dict) -> float:
