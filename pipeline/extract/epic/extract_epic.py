@@ -69,8 +69,9 @@ def get_tags(game_obj: dict) -> list[str]:
     return game_tags
 
 
-def get_developer(game_obj: dict) -> str:
+def get_developer(game_obj: dict) ->str:
     """Returns developer from game json object."""
+    """TODO: Implement this function"""
     return game_obj['developerDisplayName']
 
 
