@@ -51,7 +51,7 @@ def get_developer(links: list[BeautifulSoup]) -> str:
     '''Returns a string of the developer's name,
     given a game soup.'''
     developers = [t.text for t in links if 'games?developers=' in t['href']]
-    if len(developers) > 0:
+    if len(developers) == 0:
         return developers[0]
     return None
 
