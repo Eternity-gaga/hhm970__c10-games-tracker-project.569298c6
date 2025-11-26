@@ -9,28 +9,20 @@ import requests as req
 from bs4 import BeautifulSoup
 
 
-def get_rating(game_soup: BeautifulSoup) -> float:
+def get_rating(game_soup: BeautifulSoup) ->float:
     """Function to get the rating percentage of a game from its URL."""
-
-    rating = game_soup.find('div', class_="review_ctn")
-    if "There are no reviews for this product" in rating:
-        return 0.00
-    else:
-        positive = rating.find('label', {'for': "review_type_positive"})
-        negative = rating.find('label', {'for': "review_type_negative"})
-        if positive:
-            p_num = int(positive.find(
-                'span', class_='user_reviews_count').text.strip('()'))
-        else:
-            return 0.00
-
-        if negative:
-            n_num = int(negative.find(
-                'span', class_='user_reviews_count').text.strip('()'))
-        else:
-            return 100
-
-        return round((p_num/(p_num+n_num)) * 100, 2)
+    """TODO: Implement this function"""
+    rating_element = game_soup.find('div', class_='user_reviews_summary_row')
+    if rating_element:
+        rating_text = rating_element.get('data-tooltip-html', '')
+        if '%' in rating_text:
+            # Extract the percentage number from text like "NN% of the ..."
+            percentage_str = rating_text.split('%')[0]
+            try:
+                return float(percentage_str)
+            except ValueError:
+                return 0.0
+    return 0.0
 
 
 def get_single_platform(game_soup: BeautifulSoup) -> list:
