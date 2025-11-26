@@ -20,7 +20,7 @@ class StatsRetriever():
     def __init__(self, config=None, website_id: tuple = (1, 2, 3)) -> None:
         """Initialises DB connection and website IDs."""
         self.conn = self.get_db_connection(config)
-        self.website_ids = website_id
+        self.website_ids = (4, 5, 6) if website_id is None else website_id
 
     def get_db_connection(self, config) -> connection:
         """Returns a connection to the database."""
@@ -59,33 +59,30 @@ class StatsRetriever():
     def num_games_over_week(self):
         """Returns a chart of the number of games released over the week(per day)."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT count(g.name), g.release_date
-                            FROM game AS g
-                            WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                            AND g.release_date <= CURRENT_DATE AND g.website_id IN %s GROUP BY g.release_date;
-                            """, (self.website_ids,))
+            cur.execute("""SELECT DATE(g.release_date) as day, COUNT(*) as count
+                        FROM game AS g
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE 
+                        AND g.website_id IN %s
+                        GROUP BY DATE(g.release_date)
+                        ORDER BY day;""", (self.website_ids,))
             games = cur.fetchall()
             games = pd.DataFrame(games)
-            games['release_date'] = games['release_date'].astype(str)
-
-            chart = alt.Chart(games, title='Number of game releases per day').mark_bar(size=10).encode(
-                x='release_date',
-                y='count',
-            ).properties(
-                width=200,
-                height=150
-            ).configure_mark(
-                opacity=0.5,
-                color='blue'
+        
+            # Create a bar chart
+            chart = alt.Chart(games, title='Games released per day').mark_bar().encode(
+                x=alt.X('day:T', title='Date'),
+                y=alt.Y('count:Q', title='Number of games'),
+                color=alt.Color('day:T', legend=None)
             )
+        
+            # Save the chart based on website_ids
             if len(self.website_ids) == 3:
                 chart.save('diagrams/chart_sum.png')
             elif len(self.website_ids) == 2:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                chart.save(f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
             else:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
+                chart.save(f'diagrams/chart_{self.website_ids[0]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
@@ -120,7 +117,7 @@ class StatsRetriever():
             elif len(self.website_ids) == 2:
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
+            elif len(self.website_ids) == 1:
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
@@ -139,25 +136,6 @@ class StatsRetriever():
 
     def tag_game_ratio(self):
         """Returns the proportion of tags in the form of a pie-chart."""
-        with self.conn.cursor() as cur:
-            cur.execute("""SELECT t.tag_name, count(*) from tag AS t INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) WHERE gt.game_id IN
-                        (SELECT game_id from game AS g WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s) GROUP BY t.tag_name ORDER BY count(*) DESC LIMIT 5;
-                        """, (self.website_ids,))
-            tags = cur.fetchall()
-            tags = pd.DataFrame(tags)
-            pie_chart = alt.Chart(tags, title='Tag-game ratio').mark_arc().encode(
-                theta="count",
-                color=alt.Color('tag_name', scale=alt.Scale(scheme='set2'))
-            )
-            if len(self.website_ids) == 3:
-                pie_chart.save('diagrams/tags_pie_chart_sum.png')
-            elif len(self.website_ids) == 2:
-                pie_chart.save(
-                    f'diagrams/tags_pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                pie_chart.save(
-                    f'diagrams/tags_pie_chart_{self.website_ids[0]}.png')
 
     def top_platform(self) -> str:
         """Returns the top platform name."""
@@ -212,15 +190,15 @@ class StatsRetriever():
                 developer_list.append(developers[x]['developer_name'])
             return developer_list
 
-    def get_website_names(self) -> list[str]:
+    def get_website_names(self) ->list[str]:
         """Returns a list of source website used."""
         with self.conn.cursor() as cur:
-            cur.execute(
-                """SELECT w.website_name FROM website AS w WHERE w.website_id IN %s""", (self.website_ids,))
+            cur.execute("""SELECT website_name FROM website 
+                        WHERE website_id IN %s;""", (self.website_ids,))
             websites = cur.fetchall()
             website_list = []
-            for x in range(len(websites)):
-                website_list.append(websites[x]['website_name'])
+            for website in websites:
+                website_list.append(website['website_name'])
             return website_list
 
 
@@ -366,7 +344,6 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
 
     canvas_obj.drawImage(f'diagrams/tags_pie_chart_{website_id}.png',
                          x=300, y=240, width=280, height=180)
-    x = 300
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 320, 'Top 3 Publishers:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
