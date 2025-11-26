@@ -152,12 +152,6 @@ class StatsRetriever():
             )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
-            elif len(self.website_ids) == 2:
-                pie_chart.save(
-                    f'diagrams/tags_pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                pie_chart.save(
-                    f'diagrams/tags_pie_chart_{self.website_ids[0]}.png')
 
     def top_platform(self) -> str:
         """Returns the top platform name."""
@@ -208,7 +202,7 @@ class StatsRetriever():
                         GROUP BY d.developer_name ORDER BY count(*) DESC LIMIT 3;""", (self.website_ids,))
             developers = cur.fetchall()
             developer_list = []
-            for x in range(len(developers)):
+            for x in range(1, len(developers)):
                 developer_list.append(developers[x]['developer_name'])
             return developer_list
 
@@ -219,7 +213,7 @@ class StatsRetriever():
                 """SELECT w.website_name FROM website AS w WHERE w.website_id IN %s""", (self.website_ids,))
             websites = cur.fetchall()
             website_list = []
-            for x in range(len(websites)):
+            for x in range(1, len(websites)):
                 website_list.append(websites[x]['website_name'])
             return website_list
 
@@ -366,7 +360,6 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
 
     canvas_obj.drawImage(f'diagrams/tags_pie_chart_{website_id}.png',
                          x=300, y=240, width=280, height=180)
-    x = 300
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 320, 'Top 3 Publishers:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
