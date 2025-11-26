@@ -38,7 +38,7 @@ def get_detail_links(game_soup: BeautifulSoup) -> list:
     '''Returns a list of detail link class objects for a given
     game soup.'''
     return game_soup.find_all(
-        'a', class_='details__link')
+        'a', class_='details__link', href=True)
 
 
 def get_game_data_json(game_soup: BeautifulSoup) -> dict:
@@ -108,8 +108,10 @@ def get_platform_ids(platform_str: list) -> list:
 
 def get_title(game_soup_small: BeautifulSoup) -> str:
     '''Returns a string of the game's name.'''
-    return game_soup_small.find(
-        'div', class_='product-tile__title')['title']
+    element = game_soup_small.find('div', class_='product-tile__title')
+    if element:
+        return element.get('title', '')
+    return ''
 
 
 def get_description(game_soup: BeautifulSoup) -> str:
@@ -155,41 +157,46 @@ def get_games_from_page(soup: BeautifulSoup) -> list:
     return recently_released
 
 
-def search_pages_last_day() -> list:
-    '''Searches all pages until the last game on the
+def search_pages_last_day() ->list:
+    """Searches all pages until the last game on the
     page was released more than a day ago.Returns a
     list of lists of games released less than 24 hours
-    ago.'''
-    load_dotenv()
-    counter = 1
-    games_from_page = req.get(
-        f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
-    page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-    games_soup = page_soup.findAll('product-tile', class_='ng-star-inserted')
-    game_data_list = get_games_from_page(games_soup)
-    more_pages = True
-    while more_pages:
-        sleep(1)
-        counter += 1
-        games_from_page = req.get(
-            f'{ENV["GOG_BASE_URL"]}&page={counter}', timeout=5)
-        page_soup = BeautifulSoup(games_from_page.text, features="html.parser")
-        games_soup = page_soup.findAll(
-            'product-tile', class_='ng-star-inserted')
-        game_data = get_games_from_page(games_soup)
-        if len(game_data) == 0:
-            more_pages = False
-        else:
-            game_data_list = game_data_list.append(game_data)
-
-    return game_data_list
+    ago."""
+    base_url = "https://www.gog.com/en/games?page="
+    page_num = 1
+    all_recent_games = []
+    
+    while True:
+        url = f"{base_url}{page_num}"
+        try:
+            response = req.get(url, timeout=5)
+            soup = BeautifulSoup(response.text, features="html.parser")
+            games = soup.find_all('div', class_='product-tile')
+            
+            if not games:
+                break
+                
+            page_games = get_games_from_page(games)
+            
+            if not page_games:
+                break
+                
+            all_recent_games.extend(page_games)
+            page_num += 1
+            sleep(1)  # Be polite with requests
+            
+        except Exception as e:
+            print(f"Error processing page {page_num}: {e}")
+            break
+            
+    return all_recent_games
 
 
 def handler(event: dict = None, context=None) -> list[list]:
     """Collects the required data for each game and then returns a
     list of lists of this data."""
 
-    return search_pages_last_day()
+    return search_pages_last_day(event.get('query', ''))
 
 
 if __name__ == "__main__":
