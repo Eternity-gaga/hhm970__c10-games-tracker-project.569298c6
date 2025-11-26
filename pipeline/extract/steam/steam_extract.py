@@ -110,6 +110,7 @@ def get_description(game_soup: BeautifulSoup) -> str:
 
 
 def get_platform_ids(platform: list) -> list:
+    return id_list
     '''Returns a list of platform IDs given a
     string of playable platforms.'''
     id_list = []
@@ -118,7 +119,6 @@ def get_platform_ids(platform: list) -> list:
         platform_id = platform_id_translations.get(tag, None)
         if platform_id is not None:
             id_list.append(platform_id)
-    return id_list
 
 
 def get_each_game_details(game_url: str) -> list:
