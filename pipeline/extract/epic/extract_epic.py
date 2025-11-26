@@ -136,11 +136,9 @@ def get_all_games_details(games_obj: dict) -> list:
 def epic_extract_process(config):
     """Extract details from all new games originating from epic games
     in the last 24 hours."""
-    games = get_games_data(config)
-    if len(games) > 0:
-        games_details = get_all_games_details(games)
-        return games_details
-    return []
+    games_data = get_games_data(config)
+    games_details = get_all_games_details(games_data)
+    return games_details
 
 
 def handler(event: dict = None, context: dict = None) -> list:
