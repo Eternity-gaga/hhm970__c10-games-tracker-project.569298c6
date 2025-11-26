@@ -124,17 +124,23 @@ class StatsRetriever():
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
-    def top_five_tags(self) -> list[str]:
+    def top_five_tags(self) ->list[str]:
         """Returns the top five tags of this weeks games."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT t.tag_name, count(*) from tag AS t INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) WHERE gt.game_id IN
-                        (SELECT game_id from game AS g WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s) GROUP BY t.tag_name ORDER BY count(*) DESC LIMIT 5;
-                        """, (self.website_ids,))
+            cur.execute("""SELECT t.tag_name, count(*) from tag AS t 
+                          INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) 
+                          WHERE gt.game_id IN
+                          (SELECT game_id from game AS g 
+                          WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                          AND g.release_date <= CURRENT_DATE 
+                          AND g.website_id IN %s) 
+                          GROUP BY t.tag_name 
+                          ORDER BY count(*) DESC 
+                          LIMIT 5;""", (self.website_ids,))
             tags = cur.fetchall()
             tag_list = []
-            for x in range(len(tags)):
-                tag_list.append(tags[x]['tag_name'])
+            for tag in tags:
+                tag_list.append(tag['tag_name'])
             return tag_list
 
     def tag_game_ratio(self):
