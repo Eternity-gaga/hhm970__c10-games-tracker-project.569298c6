@@ -59,7 +59,6 @@ def get_developer(links: list[BeautifulSoup]) -> str:
 def get_publisher(links: list[BeautifulSoup]) -> str:
     '''Returns a string of the publisher's name,
     given a game soup.'''
-    publishers = [t.text for t in links if 'games?publishers=' in t['href']]
     if len(publishers) > 0:
         return publishers[0]
     return None
@@ -97,8 +96,6 @@ def get_platform_ids(platform_str: list) -> list:
     '''Returns a list of platform IDs given a
     list of playable platforms.'''
     id_list = []
-    if 'windows' in platform_str:
-        id_list.append(1)
     if 'osx' in platform_str:
         id_list.append(2)
     if 'linux' in platform_str:
@@ -189,7 +186,7 @@ def handler(event: dict = None, context=None) -> list[list]:
     """Collects the required data for each game and then returns a
     list of lists of this data."""
 
-    return search_pages_last_day()
+    return search_pages_last_day(event.get('query', ''))
 
 
 if __name__ == "__main__":
