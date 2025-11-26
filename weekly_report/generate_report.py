@@ -31,7 +31,7 @@ class StatsRetriever():
             password=config["DB_PASSWORD"],
             host=config["DB_HOST"],
             port=config["DB_PORT"],
-            cursor_factory=RealDictCursor
+            cursor_factory=DictCursor
         )
 
     def num_games_unique_released(self):
