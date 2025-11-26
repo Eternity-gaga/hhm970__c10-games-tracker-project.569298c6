@@ -110,7 +110,6 @@ class StatsRetriever():
                          AND g.release_date <= CURRENT_DATE 
                         AND g.website_id IN %s GROUP BY w.website_name ;""", (self.website_ids,))
             games = cur.fetchall()
-            games = pd.DataFrame(games)
             pie_chart = alt.Chart(games, title='Website-game ratio').mark_arc().encode(
                 theta="num_games",
                 color=alt.Color('website_name', scale=alt.Scale(scheme='set2'))
@@ -347,9 +346,6 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
     canvas_obj.drawString(50, 580, 'Top 5 Tags:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
     x = 560
-    for tag in website_stats_retriever.top_five_tags():
-        canvas_obj.drawString(50, x, f'- {tag}')
-        x -= 20
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 440, 'Top Platform:')
@@ -379,9 +375,6 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
     canvas_obj.drawString(50, 200, 'Top 3 Developers:')
     x = 180
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    for developer in website_stats_retriever.top_three_developers():
-        canvas_obj.drawString(50, x, f'- {developer}')
-        x -= 20
     canvas_obj.setFillColorRGB(0.6, 0.70, 30.0)
     canvas_obj.drawString(300, 20, f'{canvas_obj.getPageNumber()}')
 
