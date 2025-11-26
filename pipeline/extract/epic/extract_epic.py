@@ -100,14 +100,10 @@ def get_platform_ids(game_tags: list[str]) -> list[int]:
     return platform_ids
 
 
-def remove_platforms_from_tags(game_tags: list[str]) -> list[str]:
+def remove_platforms_from_tags(game_tags: list[str]) ->list[str]:
     """Removes platform(s) from game tags list."""
-    platforms = ['Windows', 'Mac OS']
-
-    for platform in platforms:
-        if platform in game_tags:
-            game_tags.remove(platform)
-    return game_tags
+    platforms = {'Windows', 'Mac OS'}
+    return [tag for tag in game_tags if tag not in platforms]
 
 
 def get_game_details(game_obj: dict) -> list:
