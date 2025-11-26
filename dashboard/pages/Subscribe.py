@@ -21,15 +21,27 @@ TAG_ARNS = {'Action': 'arn:aws:sns:eu-west-2:129033205317:c10-games-action-tag',
 
 
 def verify_email(email_address: str, config):
-    '''Checks if an email is already verified,
-    if not it is verified.'''
-    ses = client(
-        "ses", aws_access_key_id=config["AWS_KEY"], aws_secret_access_key=config["AWS_SECRET"], region_name=config['AWS_REGION'])
-
-    if email_address not in ses.list_identities(IdentityType='EmailAddress')["Identities"]:
-        res = ses.verify_email_identity(EmailAddress=email_address)
-        return res
-    return None
+    """Checks if an email is already verified,
+    if not it is verified."""
+    """TODO: Implement this function"""
+    sns = client(
+        "sns", 
+        aws_access_key_id=config["AWS_KEY"], 
+        aws_secret_access_key=config["AWS_SECRET"], 
+        region_name=config['AWS_REGION']
+    )
+    
+    # List all verified email addresses
+    verified_emails = []
+    response = sns.list_verified_email_addresses()
+    verified_emails = response['VerifiedEmailAddresses']
+    
+    # Check if email is already verified
+    if email_address not in verified_emails:
+        # If not verified, send verification request
+        sns.verify_email_identity(EmailAddress=email_address)
+        return False
+    return True
 
 
 def subscribe_to_topic(email_address: str, config, topic_name: str):
