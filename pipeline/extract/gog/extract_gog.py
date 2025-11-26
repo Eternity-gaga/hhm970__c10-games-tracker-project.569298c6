@@ -21,10 +21,7 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
 
     filtered_script = [
         t.text.strip() for t in scripts if PLATFORM_TITLE in str(t)][0]
-    script_dict = [l.split(' = ')
-                   for l in filtered_script.split(';')]
     script_dict = [l for l in script_dict if len(l) == 2]
-    script_dict = {l[0].strip(): l[1] for l in script_dict}
     return list(json.loads(script_dict[PLATFORM_TITLE]).keys())
 
 
@@ -68,7 +65,7 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
 def get_tags(game_soup: BeautifulSoup) -> list:
     '''Returns a list of tags given a game soup.'''
     tags = game_soup.find_all(
-        'span', class_='details__link-text')
+        'span', class_='details__link-text-wrong')
     return [t.text for t in tags]
 
 
