@@ -89,19 +89,26 @@ def get_publisher(game_soup: BeautifulSoup) -> str:
     return None
 
 
-def get_name_price_date(container: BeautifulSoup) -> list:
+def get_name_price_date(container: BeautifulSoup) ->list:
     """Function that returns a list containing the:
       title, price and date of a game from its from the search page."""
-    title = container.find('span', {'class': 'title'}).text
-    price = container.find('div', {'class': "discount_final_price"}).text
-    if price == "Free":
-        float_price = 0.00
+    title = container.find('span', class_='title').text.strip()
+    
+    # Get price - handle both discounted and regular prices
+    price_div = container.find('div', class_='discount_final_price')
+    if not price_div:
+        price_div = container.find('div', class_='search_price')
+        if price_div:
+            price = price_div.text.strip().split('£')[-1].strip()
+        else:
+            price = '0.00'
     else:
-        float_price = float(price[1:])
-    release_date = container.find(
-        'div', {'class': "col search_released responsive_secondrow"}).text
-
-    return [title, float_price, release_date.strip()]
+        price = price_div.text.strip().split('£')[-1].strip()
+    
+    # Get release date
+    release_date = container.find('div', class_='search_released').text.strip()
+    
+    return [title, price, release_date]
 
 
 def get_description(game_soup: BeautifulSoup) -> str:
