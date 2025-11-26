@@ -143,15 +143,6 @@ def get_games_from_page(soup: BeautifulSoup) -> list:
     all the games released in the last 24 hours.'''
     yesterday = datetime.now() - timedelta(days=1)
     recently_released = []
-    for game in soup:
-        game_data = get_game_details(game)
-        release_date = game_data[5]
-        if release_date > yesterday:
-            game_data[5] = str(game_data[5])
-            recently_released.append(game_data)
-            sleep(1)
-        else:
-            break
     return recently_released
 
 
