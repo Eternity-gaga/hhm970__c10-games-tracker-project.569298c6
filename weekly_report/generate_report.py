@@ -22,15 +22,13 @@ class StatsRetriever():
         self.conn = self.get_db_connection(config)
         self.website_ids = website_id
 
-    def get_db_connection(self, config) -> connection:
+    def get_db_connection(self, config) ->connection:
         """Returns a connection to the database."""
-
         return connect(
-            dbname=config["DB_NAME"],
-            user=config["DB_USER"],
-            password=config["DB_PASSWORD"],
-            host=config["DB_HOST"],
-            port=config["DB_PORT"],
+            host=config['DB_HOST'],
+            database=config['DB_NAME'],
+            user=config['DB_USER'],
+            password=config['DB_PASSWORD'],
             cursor_factory=RealDictCursor
         )
 
@@ -66,7 +64,6 @@ class StatsRetriever():
                             """, (self.website_ids,))
             games = cur.fetchall()
             games = pd.DataFrame(games)
-            games['release_date'] = games['release_date'].astype(str)
 
             chart = alt.Chart(games, title='Number of game releases per day').mark_bar(size=10).encode(
                 x='release_date',
@@ -117,12 +114,6 @@ class StatsRetriever():
             )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/pie_chart_sum.png')
-            elif len(self.website_ids) == 2:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
     def top_five_tags(self) -> list[str]:
         """Returns the top five tags of this weeks games."""
