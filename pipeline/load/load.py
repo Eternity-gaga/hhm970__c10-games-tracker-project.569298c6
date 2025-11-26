@@ -156,40 +156,36 @@ def input_game_plat_into_db(game_data: list[list], conn: connection) -> None:
     conn.commit()
 
 
-def input_game_tags_into_db(game_data: list[list], conn: connection) -> None:
+def input_game_tags_into_db(game_data: list[list], conn: connection) ->None:
     """For each game, we iterate through its tags. We use the PostgreSQL extension
     pg_tgm to measure similarity of the tags with existing entries in the tag table,
     appending the tag iterand into the table if no similar entries are detected."""
-
     with conn.cursor() as cur:
         for game in game_data:
-
             game_id = get_game_id_from_inputted_game(game, cur)
-
-            game_tags = game[-2]
-            if len(game_tags) > 0:
-
-                for tag in game_tags:
-                    tag_formatted = tag.title()
-                    cur.execute("""SELECT tag_id FROM tag
-                                WHERE SIMILARITY(%s, tag_name) > 0.8""",
-                                (tag_formatted,))
-                    tag_id_match = cur.fetchone()
-
-                    if tag_id_match is None:
-                        cur.execute("""INSERT INTO tag (tag_name)
-                                    VALUES (%s)""", (tag_formatted,))
-
-                        cur.execute("""SELECT tag_id FROM tag
-                                    WHERE tag_name = %s""", (tag_formatted,))
-
-                        tag_id_match = cur.fetchone()
-
-                    tag_id = tag_id_match['tag_id']
-
-                    cur.execute("""INSERT INTO game_tag_matching (game_id, tag_id)
-                                VALUES (%s, %s)""", (game_id, tag_id))
-
+            tags = game[8]
+            
+            for tag in tags:
+                # Check if similar tag exists using pg_tgm similarity
+                cur.execute("""SELECT tag_id FROM tag 
+                            WHERE similarity(tag_name, %s) > 0.6
+                            ORDER BY similarity(tag_name, %s) DESC
+                            LIMIT 1""", (tag, tag))
+                existing_tag = cur.fetchone()
+                
+                if existing_tag is None:
+                    # Insert new tag if no similar tag exists
+                    cur.execute("""INSERT INTO tag (tag_name) 
+                                VALUES (%s) RETURNING tag_id""", (tag,))
+                    tag_id = cur.fetchone()['tag_id']
+                else:
+                    tag_id = existing_tag['tag_id']
+                
+                # Insert game-tag relationship
+                cur.execute("""INSERT INTO game_tag (game_id, tag_id)
+                            VALUES (%s, %s)
+                            ON CONFLICT DO NOTHING""", (game_id, tag_id))
+    
     conn.commit()
 
 
