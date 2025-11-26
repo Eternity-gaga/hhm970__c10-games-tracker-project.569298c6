@@ -291,9 +291,6 @@ def generate_pdf(config):
     c.setFillColorRGB(0.6, 0.50, 30.0)
     c.drawString(50, 120, 'Top 3 Publishers:')
     c.setFillColorRGB(0.6, 0.70, 35.0)
-    for publisher in sum.top_three_publishers():
-        c.drawString(50, x, f'- {publisher}')
-        x -= 20
     c.setFillColorRGB(0.6, 0.50, 30.0)
     c.drawString(270, 100, 'Sources:')
     x = 80
