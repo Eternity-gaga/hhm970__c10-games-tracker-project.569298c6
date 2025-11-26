@@ -109,8 +109,6 @@ def input_game_pub_get_pub_id(input_game: list, conn: connection) -> int:
             cur.execute("""INSERT INTO publisher (publisher_name)
                     VALUES (%s)""", (input_game[4],))
 
-            publisher_id_match = get_pub_id(input_game, cur)
-
     conn.commit()
 
     return publisher_id_match['publisher_id']
