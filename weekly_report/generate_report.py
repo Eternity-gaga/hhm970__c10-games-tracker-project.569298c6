@@ -120,7 +120,7 @@ class StatsRetriever():
             elif len(self.website_ids) == 2:
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
+            elif len(self.website_ids) == 1:
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
