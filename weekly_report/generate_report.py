@@ -22,15 +22,13 @@ class StatsRetriever():
         self.conn = self.get_db_connection(config)
         self.website_ids = website_id
 
-    def get_db_connection(self, config) -> connection:
+    def get_db_connection(self, config) ->connection:
         """Returns a connection to the database."""
-
         return connect(
-            dbname=config["DB_NAME"],
-            user=config["DB_USER"],
-            password=config["DB_PASSWORD"],
-            host=config["DB_HOST"],
-            port=config["DB_PORT"],
+            host=config['DB_HOST'],
+            database=config['DB_NAME'],
+            user=config['DB_USER'],
+            password=config['DB_PASSWORD'],
             cursor_factory=RealDictCursor
         )
 
@@ -62,7 +60,7 @@ class StatsRetriever():
             cur.execute("""SELECT count(g.name), g.release_date
                             FROM game AS g
                             WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                            AND g.release_date <= CURRENT_DATE AND g.website_id IN %s GROUP BY g.release_date;
+                            AND g.release_date < CURRENT_DATE AND g.website_id IN %s GROUP BY g.release_date;
                             """, (self.website_ids,))
             games = cur.fetchall()
             games = pd.DataFrame(games)
@@ -101,28 +99,6 @@ class StatsRetriever():
 
     def num_games_per_website(self):
         """Returns a pie chart of the number of games released according to website."""
-        with self.conn.cursor() as cur:
-            cur.execute("""SELECT w.website_name, count(*) AS num_games
-                         FROM game as g
-                         LEFT JOIN website AS w
-                        ON (g.website_id = w.website_id)
-                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                         AND g.release_date <= CURRENT_DATE 
-                        AND g.website_id IN %s GROUP BY w.website_name ;""", (self.website_ids,))
-            games = cur.fetchall()
-            games = pd.DataFrame(games)
-            pie_chart = alt.Chart(games, title='Website-game ratio').mark_arc().encode(
-                theta="num_games",
-                color=alt.Color('website_name', scale=alt.Scale(scheme='set2'))
-            )
-            if len(self.website_ids) == 3:
-                pie_chart.save('diagrams/pie_chart_sum.png')
-            elif len(self.website_ids) == 2:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
     def top_five_tags(self) -> list[str]:
         """Returns the top five tags of this weeks games."""
@@ -212,15 +188,15 @@ class StatsRetriever():
                 developer_list.append(developers[x]['developer_name'])
             return developer_list
 
-    def get_website_names(self) -> list[str]:
+    def get_website_names(self) ->list[str]:
         """Returns a list of source website used."""
         with self.conn.cursor() as cur:
-            cur.execute(
-                """SELECT w.website_name FROM website AS w WHERE w.website_id IN %s""", (self.website_ids,))
+            cur.execute("""SELECT website_name FROM website 
+                        WHERE website_id IN %s;""", (self.website_ids,))
             websites = cur.fetchall()
             website_list = []
-            for x in range(len(websites)):
-                website_list.append(websites[x]['website_name'])
+            for website in websites:
+                website_list.append(website['website_name'])
             return website_list
 
 
