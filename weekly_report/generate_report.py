@@ -87,17 +87,15 @@ class StatsRetriever():
                 chart.save(
                     f'diagrams/chart_{self.website_ids[0]}.png')
 
-    def average_price(self) -> int:
+    def average_price(self) ->int:
         """Returns the average price of the games from the week."""
         with self.conn.cursor() as cur:
-            cur.execute(
-                """SELECT ROUND(AVG(CAST(g.price AS numeric)), 2)
-                AS avg_price FROM game AS g
-                WHERE
-                g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
+            cur.execute("""SELECT ROUND(AVG(price)) AS avg_price
+                        FROM game AS g
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
             avg_price = cur.fetchone()['avg_price']
-            return avg_price
+            return avg_price if avg_price is not None else 0
 
     def num_games_per_website(self):
         """Returns a pie chart of the number of games released according to website."""
@@ -347,9 +345,6 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
     canvas_obj.drawString(50, 580, 'Top 5 Tags:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
     x = 560
-    for tag in website_stats_retriever.top_five_tags():
-        canvas_obj.drawString(50, x, f'- {tag}')
-        x -= 20
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 440, 'Top Platform:')
@@ -379,9 +374,6 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
     canvas_obj.drawString(50, 200, 'Top 3 Developers:')
     x = 180
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    for developer in website_stats_retriever.top_three_developers():
-        canvas_obj.drawString(50, x, f'- {developer}')
-        x -= 20
     canvas_obj.setFillColorRGB(0.6, 0.70, 30.0)
     canvas_obj.drawString(300, 20, f'{canvas_obj.getPageNumber()}')
 
