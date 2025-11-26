@@ -68,7 +68,7 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
 def get_tags(game_soup: BeautifulSoup) -> list:
     '''Returns a list of tags given a game soup.'''
     tags = game_soup.find_all(
-        'span', class_='details__link-text')
+        'span', class_='details__link-text-wrong')
     return [t.text for t in tags]
 
 
@@ -185,10 +185,9 @@ def search_pages_last_day() -> list:
     return game_data_list
 
 
-def handler(event: dict = None, context=None) -> list[list]:
+def handler(event: dict=None, context=None) ->list[list]:
     """Collects the required data for each game and then returns a
     list of lists of this data."""
-
     return search_pages_last_day()
 
 

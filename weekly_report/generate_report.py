@@ -17,10 +17,10 @@ class StatsRetriever():
     """This class is responsible for the functionality which allows the user
     to retrieve useful stats about the games database."""
 
-    def __init__(self, config=None, website_id: tuple = (1, 2, 3)) -> None:
+    def __init__(self, config=None, website_id: tuple=(1, 2, 3)) ->None:
         """Initialises DB connection and website IDs."""
-        self.conn = self.get_db_connection(config)
         self.website_ids = website_id
+        self.conn = self.get_db_connection(config)
 
     def get_db_connection(self, config) -> connection:
         """Returns a connection to the database."""
@@ -82,10 +82,10 @@ class StatsRetriever():
                 chart.save('diagrams/chart_sum.png')
             elif len(self.website_ids) == 2:
                 chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
+                    f'diagrams/chart_{self.website_ids[0]}.png')
             else:
                 chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
+                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
@@ -117,12 +117,6 @@ class StatsRetriever():
             )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/pie_chart_sum.png')
-            elif len(self.website_ids) == 2:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
     def top_five_tags(self) -> list[str]:
         """Returns the top five tags of this weeks games."""
