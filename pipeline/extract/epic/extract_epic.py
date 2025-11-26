@@ -76,7 +76,7 @@ def get_developer(game_obj: dict) -> str:
 
 def get_publisher(game_obj: dict) -> str:
     """Returns publisher from game json object."""
-    return game_obj['publisherDisplayName']
+    return game_obj['developerDisplayName']
 
 
 def get_price(game_obj: dict) -> float:
