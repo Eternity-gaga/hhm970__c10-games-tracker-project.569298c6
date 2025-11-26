@@ -125,11 +125,12 @@ def get_game_details(game_obj: dict) -> list:
             release_date, None, 3, tags, platform_ids]
 
 
-def get_all_games_details(games_obj: dict) -> list:
+def get_all_games_details(games_obj: dict) ->list:
     """Returns list of games and their relevant details."""
     games_details = []
     for game in games_obj:
-        games_details.append(get_game_details(game))
+        game_detail = get_game_details(game)
+        games_details.append(game_detail)
     return games_details
 
 
