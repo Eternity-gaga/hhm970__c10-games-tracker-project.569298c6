@@ -167,28 +167,6 @@ def input_game_tags_into_db(game_data: list[list], conn: connection) -> None:
             game_id = get_game_id_from_inputted_game(game, cur)
 
             game_tags = game[-2]
-            if len(game_tags) > 0:
-
-                for tag in game_tags:
-                    tag_formatted = tag.title()
-                    cur.execute("""SELECT tag_id FROM tag
-                                WHERE SIMILARITY(%s, tag_name) > 0.8""",
-                                (tag_formatted,))
-                    tag_id_match = cur.fetchone()
-
-                    if tag_id_match is None:
-                        cur.execute("""INSERT INTO tag (tag_name)
-                                    VALUES (%s)""", (tag_formatted,))
-
-                        cur.execute("""SELECT tag_id FROM tag
-                                    WHERE tag_name = %s""", (tag_formatted,))
-
-                        tag_id_match = cur.fetchone()
-
-                    tag_id = tag_id_match['tag_id']
-
-                    cur.execute("""INSERT INTO game_tag_matching (game_id, tag_id)
-                                VALUES (%s, %s)""", (game_id, tag_id))
 
     conn.commit()
 
