@@ -83,15 +83,14 @@ def input_game_dev_get_dev_id(input_game: list, conn: connection) -> int:
     return developer_id_match['developer_id']
 
 
-def get_pub_id(input_game: list, cursor: connection.cursor) -> RealDictRow:
+def get_pub_id(input_game: list, cursor: connection.cursor) ->RealDictRow:
     """Given a game with a publisher entry, returns the corresponding publisher_id entry 
     if its publisher name is in the publisher table, and None otherwise."""
-
     cursor.execute("""SELECT publisher_id FROM publisher
-                        WHERE publisher_name = %s""", (input_game[4],))
-
+                    WHERE publisher_name = %s""", (input_game[4],))
+    
     publisher_id_match = cursor.fetchone()
-
+    
     return publisher_id_match
 
 
