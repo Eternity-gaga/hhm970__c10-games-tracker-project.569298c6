@@ -13,24 +13,6 @@ def get_rating(game_soup: BeautifulSoup) -> float:
     """Function to get the rating percentage of a game from its URL."""
 
     rating = game_soup.find('div', class_="review_ctn")
-    if "There are no reviews for this product" in rating:
-        return 0.00
-    else:
-        positive = rating.find('label', {'for': "review_type_positive"})
-        negative = rating.find('label', {'for': "review_type_negative"})
-        if positive:
-            p_num = int(positive.find(
-                'span', class_='user_reviews_count').text.strip('()'))
-        else:
-            return 0.00
-
-        if negative:
-            n_num = int(negative.find(
-                'span', class_='user_reviews_count').text.strip('()'))
-        else:
-            return 100
-
-        return round((p_num/(p_num+n_num)) * 100, 2)
 
 
 def get_single_platform(game_soup: BeautifulSoup) -> list:
