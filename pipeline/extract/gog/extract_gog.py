@@ -30,7 +30,7 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
 
 def get_soup(web_address: str) -> BeautifulSoup:
     '''Returns a soup object for a game given the web address.'''
-    res = req.get(web_address, timeout=5)
+    res = req.get(web_address)
     return BeautifulSoup(res.text, features="html.parser")
 
 
