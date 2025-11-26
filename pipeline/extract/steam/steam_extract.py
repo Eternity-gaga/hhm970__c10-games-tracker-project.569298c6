@@ -79,13 +79,12 @@ def get_developer(game_soup: BeautifulSoup) -> str:
     return None
 
 
-def get_publisher(game_soup: BeautifulSoup) -> str:
+def get_publisher(game_soup: BeautifulSoup) ->str:
     """Function to get the publisher of a game from its URL."""
-    pub = game_soup.find_all('div', class_='dev_row')
-    pub_list = [x.text.split('\n') for x in pub]
-    for each in pub_list:
-        if 'Publisher:' in each:
-            return each[-2].strip()
+    """TODO: Implement this function"""
+    dev_rows = game_soup.find_all('div', class_='dev_row')
+    if len(dev_rows) > 1:
+        return dev_rows[1].text.split('\n')[-2]
     return None
 
 
