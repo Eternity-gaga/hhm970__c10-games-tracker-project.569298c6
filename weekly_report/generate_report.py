@@ -22,15 +22,13 @@ class StatsRetriever():
         self.conn = self.get_db_connection(config)
         self.website_ids = website_id
 
-    def get_db_connection(self, config) -> connection:
+    def get_db_connection(self, config) ->connection:
         """Returns a connection to the database."""
-
         return connect(
-            dbname=config["DB_NAME"],
-            user=config["DB_USER"],
-            password=config["DB_PASSWORD"],
-            host=config["DB_HOST"],
-            port=config["DB_PORT"],
+            host=config['DB_HOST'],
+            database=config['DB_NAME'],
+            user=config['DB_USER'],
+            password=config['DB_PASSWORD'],
             cursor_factory=RealDictCursor
         )
 
