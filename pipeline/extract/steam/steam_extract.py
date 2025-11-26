@@ -72,10 +72,13 @@ def get_tags(game_soup: BeautifulSoup) -> list:
             for i in game_soup.find_all('a', class_='app_tag')]
 
 
-def get_developer(game_soup: BeautifulSoup) -> str:
+def get_developer(game_soup: BeautifulSoup) ->str:
     """Function to get the developing company of a game from its URL."""
-    if game_soup.find('div', class_='dev_row'):
-        return game_soup.find('div', class_='dev_row').text.split('\n')[-2]
+    dev = game_soup.find_all('div', class_='dev_row')
+    dev_list = [x.text.split('\n') for x in dev]
+    for each in dev_list:
+        if 'Developer:' in each:
+            return each[-2].strip()
     return None
 
 
