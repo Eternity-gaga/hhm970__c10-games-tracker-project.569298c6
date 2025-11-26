@@ -41,10 +41,12 @@ def get_detail_links(game_soup: BeautifulSoup) -> list:
         'a', class_='details__link')
 
 
-def get_game_data_json(game_soup: BeautifulSoup) -> dict:
-    '''Returns a JSON object about a given game soup.'''
-    return json.loads(game_soup.find(
-        'script', type='application/ld+json').text)
+def get_game_data_json(game_soup: BeautifulSoup) ->dict:
+    """Returns a JSON object about a given game soup."""
+    script_tag = game_soup.find('script', type='application/ld+json')
+    if script_tag:
+        return json.loads(script_tag.string)
+    return {}
 
 
 def get_developer(links: list[BeautifulSoup]) -> str:
