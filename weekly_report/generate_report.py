@@ -212,15 +212,15 @@ class StatsRetriever():
                 developer_list.append(developers[x]['developer_name'])
             return developer_list
 
-    def get_website_names(self) -> list[str]:
+    def get_website_names(self) ->list[str]:
         """Returns a list of source website used."""
         with self.conn.cursor() as cur:
-            cur.execute(
-                """SELECT w.website_name FROM website AS w WHERE w.website_id IN %s""", (self.website_ids,))
+            cur.execute("""SELECT website_name FROM website 
+                        WHERE website_id IN %s;""", (self.website_ids,))
             websites = cur.fetchall()
             website_list = []
-            for x in range(len(websites)):
-                website_list.append(websites[x]['website_name'])
+            for website in websites:
+                website_list.append(website['website_name'])
             return website_list
 
 
