@@ -59,7 +59,7 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
             'div', class_="sysreq_tab")]
 
         for i in range(len(platforms)):
-            if "Linux" in platforms[i]:
+            if "L" in platforms[i]:
                 platforms[i] = "Linux"
         return platforms
     else:
