@@ -17,16 +17,13 @@ def get_rating(game_soup: BeautifulSoup) -> float:
         return 0.00
     else:
         positive = rating.find('label', {'for': "review_type_positive"})
-        negative = rating.find('label', {'for': "review_type_negative"})
         if positive:
-            p_num = int(positive.find(
-                'span', class_='user_reviews_count').text.strip('()'))
+            pass
         else:
             return 0.00
 
         if negative:
-            n_num = int(negative.find(
-                'span', class_='user_reviews_count').text.strip('()'))
+            pass
         else:
             return 100
 
