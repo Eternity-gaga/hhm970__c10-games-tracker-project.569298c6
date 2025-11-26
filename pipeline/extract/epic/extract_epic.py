@@ -45,8 +45,9 @@ def get_games_data(config) -> list[dict]:
     return games
 
 
-def get_game_title(game_obj: dict) -> str:
+def get_game_title(game_obj: dict) ->str:
     """Returns title from game json object."""
+    """TODO: Implement this function"""
     return game_obj['title']
 
 
