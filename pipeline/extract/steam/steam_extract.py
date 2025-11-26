@@ -66,10 +66,15 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
         return get_single_platform(game_soup)
 
 
-def get_tags(game_soup: BeautifulSoup) -> list:
+def get_tags(game_soup: BeautifulSoup) ->list:
     """Function to get the tags of a game from its URL."""
-    return [i.text.strip()
-            for i in game_soup.find_all('a', class_='app_tag')]
+    tags_div = game_soup.find('div', class_="glance_tags popular_tags")
+    if not tags_div:
+        return []
+    
+    tag_elements = tags_div.find_all('a')
+    tags = [tag.text.strip() for tag in tag_elements if tag.text.strip()]
+    return tags
 
 
 def get_developer(game_soup: BeautifulSoup) -> str:
