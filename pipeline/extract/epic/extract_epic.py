@@ -143,10 +143,12 @@ def epic_extract_process(config):
     return []
 
 
-def handler(event: dict = None, context: dict = None) -> list:
+def handler(event: dict=None, context: dict=None) ->list:
     """
     Handler function for epic extraction.
     """
-    games = epic_extract_process(environ)
-
-    return games
+    load_dotenv()
+    config = {
+        "BASE_URL": environ.get("EPIC_BASE_URL")
+    }
+    return epic_extract_process(config)
