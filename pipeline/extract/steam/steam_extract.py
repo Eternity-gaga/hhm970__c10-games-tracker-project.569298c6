@@ -57,10 +57,6 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
             'div', class_="sysreq_tab"):
         platforms = [i.text.strip() for i in game_soup.findAll(
             'div', class_="sysreq_tab")]
-
-        for i in range(len(platforms)):
-            if "Linux" in platforms[i]:
-                platforms[i] = "Linux"
         return platforms
     else:
         return get_single_platform(game_soup)
