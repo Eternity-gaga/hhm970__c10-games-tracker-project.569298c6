@@ -28,7 +28,7 @@ def get_rating(game_soup: BeautifulSoup) -> float:
             n_num = int(negative.find(
                 'span', class_='user_reviews_count').text.strip('()'))
         else:
-            return 100
+            return 0.00
 
         return round((p_num/(p_num+n_num)) * 100, 2)
 
