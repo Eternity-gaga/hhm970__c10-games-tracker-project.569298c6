@@ -50,20 +50,31 @@ def get_single_platform(game_soup: BeautifulSoup) -> list:
     return ["Windows"]
 
 
-def get_platforms(game_soup: BeautifulSoup) -> list:
+def get_platforms(game_soup: BeautifulSoup) ->list:
     """Function to get the platforms a game is available on from its URL."""
-
-    if game_soup.findAll(
-            'div', class_="sysreq_tab"):
-        platforms = [i.text.strip() for i in game_soup.findAll(
-            'div', class_="sysreq_tab")]
-
-        for i in range(len(platforms)):
-            if "Linux" in platforms[i]:
-                platforms[i] = "Linux"
-        return platforms
-    else:
-        return get_single_platform(game_soup)
+    platforms = []
+    platform_divs = game_soup.findAll('div', class_="sysreq_contents")
+    
+    for div in platform_divs:
+        platform_list = div.find('ul', class_='bb_ul')
+        if platform_list:
+            platform_text = platform_list.text.lower()
+            if "windows" in platform_text:
+                platforms.append("Windows")
+            if "mac" in platform_text:
+                platforms.append("macOS")
+            if "linux" in platform_text:
+                platforms.append("Linux")
+    
+    # Remove duplicates while preserving order
+    seen = set()
+    unique_platforms = []
+    for platform in platforms:
+        if platform not in seen:
+            seen.add(platform)
+            unique_platforms.append(platform)
+    
+    return unique_platforms if unique_platforms else ["Windows"]
 
 
 def get_tags(game_soup: BeautifulSoup) -> list:
