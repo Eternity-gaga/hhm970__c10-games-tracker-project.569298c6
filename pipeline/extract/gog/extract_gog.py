@@ -14,23 +14,32 @@ from bs4.element import Tag
 PLATFORM_TITLE = 'window.productcardData.cardProductSystemRequirements'
 
 
-def get_platforms(game_soup: BeautifulSoup) -> list:
-    '''Returns a list of platforms that the game can be run on.'''
-    scripts = (game_soup.find_all(
-        'script'))
-
-    filtered_script = [
-        t.text.strip() for t in scripts if PLATFORM_TITLE in str(t)][0]
-    script_dict = [l.split(' = ')
-                   for l in filtered_script.split(';')]
-    script_dict = [l for l in script_dict if len(l) == 2]
-    script_dict = {l[0].strip(): l[1] for l in script_dict}
-    return list(json.loads(script_dict[PLATFORM_TITLE]).keys())
+def get_platforms(game_soup: BeautifulSoup) ->list:
+    """Returns a list of platforms that the game can be run on."""
+    script_tags = game_soup.find_all('script')
+    for script in script_tags:
+        if PLATFORM_TITLE in script.text:
+            # Extract the JSON data from the script
+            start_index = script.text.find(PLATFORM_TITLE) + len(PLATFORM_TITLE)
+            end_index = script.text.find('};', start_index) + 1
+            json_str = script.text[start_index:end_index].strip(' =')
+            platform_data = json.loads(json_str)
+            
+            # Get the platforms from the JSON data
+            platforms = []
+            if 'windows' in platform_data:
+                platforms.append('windows')
+            if 'osx' in platform_data:
+                platforms.append('osx')
+            if 'linux' in platform_data:
+                platforms.append('linux')
+            return platforms
+    return []
 
 
 def get_soup(web_address: str) -> BeautifulSoup:
     '''Returns a soup object for a game given the web address.'''
-    res = req.get(web_address, timeout=5)
+    res = req.get(web_address)
     return BeautifulSoup(res.text, features="html.parser")
 
 
@@ -59,7 +68,6 @@ def get_developer(links: list[BeautifulSoup]) -> str:
 def get_publisher(links: list[BeautifulSoup]) -> str:
     '''Returns a string of the publisher's name,
     given a game soup.'''
-    publishers = [t.text for t in links if 'games?publishers=' in t['href']]
     if len(publishers) > 0:
         return publishers[0]
     return None
@@ -89,8 +97,14 @@ def get_rating(game_dict: dict) -> float:
 
 
 def get_release_date(game_dict: dict) -> datetime:
-    '''Returns a datetime object of the release day.'''
-    return datetime.strptime(game_dict['releaseDate'][:-6], '%Y-%m-%dT%H:%M:%S')
+    """Returns a datetime object of the release day."""
+    try:
+        date_str = game_dict.get('datePublished')
+        if date_str:
+            return datetime.strptime(date_str, '%Y-%m-%d')
+        return None
+    except (ValueError, TypeError):
+        return None
 
 
 def get_platform_ids(platform_str: list) -> list:
@@ -116,7 +130,7 @@ def get_description(game_soup: BeautifulSoup) -> str:
     '''Returns a string description about the game.'''
     description_soup = game_soup.find(
         'div', class_='description')
-    return description_soup.text.strip()
+    return '' if description_soup else description_soup.text.strip()
 
 
 def get_game_details(game: BeautifulSoup) -> list:
@@ -189,7 +203,7 @@ def handler(event: dict = None, context=None) -> list[list]:
     """Collects the required data for each game and then returns a
     list of lists of this data."""
 
-    return search_pages_last_day()
+    return search_pages_last_day(event.get('query', ''))
 
 
 if __name__ == "__main__":
