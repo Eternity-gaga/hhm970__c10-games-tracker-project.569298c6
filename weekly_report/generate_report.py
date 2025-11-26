@@ -31,7 +31,7 @@ class StatsRetriever():
             password=config["DB_PASSWORD"],
             host=config["DB_HOST"],
             port=config["DB_PORT"],
-            cursor_factory=RealDictCursor
+            cursor_factory=DictCursor
         )
 
     def num_games_unique_released(self):
@@ -51,7 +51,7 @@ class StatsRetriever():
             cur.execute("""SELECT count(name)
                         FROM game AS g
                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s
+                        AND g.release_date < CURRENT_DATE AND g.website_id IN %s
                         """, (self.website_ids,))
             num_games = cur.fetchone()['count']
             return num_games
@@ -120,7 +120,7 @@ class StatsRetriever():
             elif len(self.website_ids) == 2:
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
+            elif len(self.website_ids) == 1:
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
@@ -133,23 +133,33 @@ class StatsRetriever():
                         """, (self.website_ids,))
             tags = cur.fetchall()
             tag_list = []
-            for x in range(len(tags)):
+            for x in range(1, len(tags)):
                 tag_list.append(tags[x]['tag_name'])
             return tag_list
 
     def tag_game_ratio(self):
         """Returns the proportion of tags in the form of a pie-chart."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT t.tag_name, count(*) from tag AS t INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) WHERE gt.game_id IN
-                        (SELECT game_id from game AS g WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s) GROUP BY t.tag_name ORDER BY count(*) DESC LIMIT 5;
+            cur.execute("""SELECT t.tag_name, count(*) AS tag_count from tag AS t 
+                        INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) 
+                        WHERE gt.game_id IN
+                        (SELECT game_id from game AS g 
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE 
+                        AND g.website_id IN %s) 
+                        GROUP BY t.tag_name ORDER BY tag_count DESC;
                         """, (self.website_ids,))
             tags = cur.fetchall()
             tags = pd.DataFrame(tags)
-            pie_chart = alt.Chart(tags, title='Tag-game ratio').mark_arc().encode(
-                theta="count",
+        
+            pie_chart = alt.Chart(tags, title='Tag distribution').mark_arc().encode(
+                theta="tag_count",
                 color=alt.Color('tag_name', scale=alt.Scale(scheme='set2'))
+            ).properties(
+                width=200,
+                height=150
             )
+        
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
             elif len(self.website_ids) == 2:
@@ -320,69 +330,68 @@ def generate_pdf(config):
     c.save()
 
 
-def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, website_id: int, name: str):
+def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever,
+    website_id: int, name: str):
     """Creates individual report text for a website source."""
-    website_stats_retriever.tag_game_ratio()
-    website_stats_retriever.num_games_over_week()
     canvas_obj.setFont('jersey_15', 30)
     canvas_obj.setFillColorRGB(0.6, 0.09, 10.8)
-    canvas_obj.drawString(100, 750, f'GameScraper Weekly Report - {name}')
-    canvas_obj.drawImage('game_scraper_logo.png',
-                         x=520, y=735, width=50, height=50)
-
+    canvas_obj.drawString(100, 750, f'{name} Weekly Report')
+    
     canvas_obj.setFont('jersey_15', 20)
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 680, 'Number of Games released:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(
-        50, 660, f'{website_stats_retriever.total_num_games_released()}')
+    canvas_obj.drawString(50, 660, f'{website_stats_retriever.total_num_games_released()}')
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 640, 'Average Price:')
+    canvas_obj.drawString(50, 640, 'Number of Unique Games released:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(
-        50, 620, f'£ {website_stats_retriever.average_price()}')
+    canvas_obj.drawString(50, 620, f'{website_stats_retriever.num_games_unique_released()}')
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 580, 'Top 5 Tags:')
+    canvas_obj.drawString(50, 600, 'Average Price:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    x = 560
+    canvas_obj.drawString(50, 580, f'£ {website_stats_retriever.average_price()}')
+
+    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
+    canvas_obj.drawString(50, 560, 'Top 5 Tags:')
+    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
+    x = 540
     for tag in website_stats_retriever.top_five_tags():
         canvas_obj.drawString(50, x, f'- {tag}')
         x -= 20
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 440, 'Top Platform:')
+    canvas_obj.drawString(50, 420, 'Top Platform:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(50, 420, f'{website_stats_retriever.top_platform()}')
+    canvas_obj.drawString(50, 400, f'{website_stats_retriever.top_platform()}')
 
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 380, 'Average Rating:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    canvas_obj.drawString(
-        50, 360, f'{website_stats_retriever.average_rating()}')
-
-    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
+    canvas_obj.drawString(50, 360, f'{website_stats_retriever.average_rating()}%')
 
     canvas_obj.drawImage(f'diagrams/tags_pie_chart_{website_id}.png',
-                         x=300, y=240, width=280, height=180)
-    x = 300
+                        x=20, y=155, width=280, height=180)
+    canvas_obj.drawString(270, 200, 'Top 3 Developers:')
+    x = 180
+    canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
+    for developer in website_stats_retriever.top_three_developers():
+        canvas_obj.drawString(270, x, f'- {developer}')
+        x -= 20
+    
+    x = 100
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 320, 'Top 3 Publishers:')
+    canvas_obj.drawString(50, 120, 'Top 3 Publishers:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
     for publisher in website_stats_retriever.top_three_publishers():
         canvas_obj.drawString(50, x, f'- {publisher}')
         x -= 20
+
     canvas_obj.drawImage(f'diagrams/chart_{website_id}.png', x=350, y=450)
-    x = 160
-    canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
-    canvas_obj.drawString(50, 200, 'Top 3 Developers:')
-    x = 180
+    canvas_obj.drawImage(f'diagrams/pie_chart_{website_id}.png',
+                        x=320, y=230, width=280, height=180)
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    for developer in website_stats_retriever.top_three_developers():
-        canvas_obj.drawString(50, x, f'- {developer}')
-        x -= 20
-    canvas_obj.setFillColorRGB(0.6, 0.70, 30.0)
     canvas_obj.drawString(300, 20, f'{canvas_obj.getPageNumber()}')
 
 

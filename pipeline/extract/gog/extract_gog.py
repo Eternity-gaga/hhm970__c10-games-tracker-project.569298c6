@@ -38,7 +38,7 @@ def get_detail_links(game_soup: BeautifulSoup) -> list:
     '''Returns a list of detail link class objects for a given
     game soup.'''
     return game_soup.find_all(
-        'a', class_='details__link')
+        'a', class_='details__link', href=True)
 
 
 def get_game_data_json(game_soup: BeautifulSoup) -> dict:
@@ -60,8 +60,6 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     '''Returns a string of the publisher's name,
     given a game soup.'''
     publishers = [t.text for t in links if 'games?publishers=' in t['href']]
-    if len(publishers) > 0:
-        return publishers[0]
     return None
 
 
@@ -96,7 +94,6 @@ def get_release_date(game_dict: dict) -> datetime:
 def get_platform_ids(platform_str: list) -> list:
     '''Returns a list of platform IDs given a
     list of playable platforms.'''
-    id_list = []
     if 'windows' in platform_str:
         id_list.append(1)
     if 'osx' in platform_str:
@@ -108,8 +105,10 @@ def get_platform_ids(platform_str: list) -> list:
 
 def get_title(game_soup_small: BeautifulSoup) -> str:
     '''Returns a string of the game's name.'''
-    return game_soup_small.find(
-        'div', class_='product-tile__title')['title']
+    element = game_soup_small.find('div', class_='product-tile__title')
+    if element:
+        return element.get('title', '')
+    return ''
 
 
 def get_description(game_soup: BeautifulSoup) -> str:
