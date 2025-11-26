@@ -47,7 +47,7 @@ def format_games_into_list(games: list) -> list:
     single_list = []
     for list in games:
         single_list += list
-    return [[l[0], l[1], l[8]] for l in single_list]
+    return [[l[0], l[1], l[2]] for l in single_list]
 
 
 def format_games_into_string(games: list) -> str:
