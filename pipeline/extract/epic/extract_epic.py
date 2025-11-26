@@ -71,7 +71,7 @@ def get_tags(game_obj: dict) -> list[str]:
 
 def get_developer(game_obj: dict) -> str:
     """Returns developer from game json object."""
-    return game_obj['developerDisplayName']
+    return game_obj['publisherDisplayName']
 
 
 def get_publisher(game_obj: dict) -> str:
