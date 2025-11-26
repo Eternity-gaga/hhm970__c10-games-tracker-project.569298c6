@@ -39,7 +39,7 @@ class StatsRetriever():
         with self.conn.cursor() as cur:
             cur.execute("""SELECT count(distinct g.name)
                             FROM game AS g
-                            WHERE release_date >= CURRENT_DATE - INTERVAL '7 days'
+                            WHERE release_date >= CURRENT_DATE - INTERVAL '14 days'
                             AND release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
 
             num_games = cur.fetchone()['count']
@@ -91,7 +91,7 @@ class StatsRetriever():
         """Returns the average price of the games from the week."""
         with self.conn.cursor() as cur:
             cur.execute(
-                """SELECT ROUND(AVG(CAST(g.price AS numeric)), 2)
+                """SELECT ROUND(AVG(CAST(g.price AS numeric)), 1)
                 AS avg_price FROM game AS g
                 WHERE
                 g.release_date >= CURRENT_DATE - INTERVAL '7 days'
@@ -129,7 +129,7 @@ class StatsRetriever():
         with self.conn.cursor() as cur:
             cur.execute("""SELECT t.tag_name, count(*) from tag AS t INNER JOIN game_tag_matching AS gt ON(t.tag_id=gt.tag_id) WHERE gt.game_id IN
                         (SELECT game_id from game AS g WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s) GROUP BY t.tag_name ORDER BY count(*) DESC LIMIT 5;
+                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s) GROUP BY t.tag_name ORDER BY count(*) ASC LIMIT 5;
                         """, (self.website_ids,))
             tags = cur.fetchall()
             tag_list = []
@@ -166,7 +166,7 @@ class StatsRetriever():
                          INNER JOIN platform_assignment AS pa ON(p.platform_id=pa.platform_id) WHERE pa.game_id IN
                         (SELECT game_id from game AS g WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
                         AND g.release_date <= CURRENT_DATE AND g.website_id IN %s)
-                        GROUP BY p.platform_name ORDER BY count(*) DESC LIMIT 1;
+                        GROUP BY p.platform_name ORDER BY count(*) ASC LIMIT 1;
                         """, (self.website_ids,))
             platform = cur.fetchone()['platform_name']
             return platform
