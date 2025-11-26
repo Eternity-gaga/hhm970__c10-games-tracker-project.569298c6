@@ -66,7 +66,6 @@ class StatsRetriever():
                             """, (self.website_ids,))
             games = cur.fetchall()
             games = pd.DataFrame(games)
-            games['release_date'] = games['release_date'].astype(str)
 
             chart = alt.Chart(games, title='Number of game releases per day').mark_bar(size=10).encode(
                 x='release_date',
