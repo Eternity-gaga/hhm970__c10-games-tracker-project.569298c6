@@ -76,7 +76,7 @@ def get_price(game_dict: dict) -> float:
     '''Returns the current price of the game as a float.'''
     try:
         return float(game_dict['offers']['price'])
-    except:
+    except KeyError:
         return 0
 
 
