@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 def get_games_data(config) -> list[dict]:
     """Returns games json data."""
     today_date = str(datetime.now().date())
-    yesterday_date = str((datetime.now()-timedelta(days=1.0)).date())
+    yesterday_date = str((datetime.now()-timedelta(days=2.0)).date())
     query = """{{
 	Catalog {{
 		searchStore (count:40, sortBy: "releaseDate", sortDir: "DESC",
