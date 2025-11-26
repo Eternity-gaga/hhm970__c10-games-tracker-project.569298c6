@@ -133,7 +133,7 @@ def get_game_details(game: BeautifulSoup) -> list:
     link = get_detail_links(game_data)
     return [get_title(game), get_description(game_data), get_price(game_json),
             get_developer(link), get_publisher(link), release_date,
-            get_rating(game_json), 2, get_tags(game_data),
+            get_rating(game_json), 1, get_tags(game_data),
             get_platform_ids(get_platforms(game_data))]
 
 
