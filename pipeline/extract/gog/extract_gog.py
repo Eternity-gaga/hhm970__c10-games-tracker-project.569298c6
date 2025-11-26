@@ -65,11 +65,14 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     return None
 
 
-def get_tags(game_soup: BeautifulSoup) -> list:
-    '''Returns a list of tags given a game soup.'''
-    tags = game_soup.find_all(
-        'span', class_='details__link-text')
-    return [t.text for t in tags]
+def get_tags(game_soup: BeautifulSoup) ->list:
+    """Returns a list of tags given a game soup."""
+    tags_container = game_soup.find('div', class_='details__content')
+    if not tags_container:
+        return []
+    
+    tag_links = tags_container.find_all('a', href=lambda href: href and 'games?tags=' in href)
+    return [tag.text.strip() for tag in tag_links]
 
 
 def get_price(game_dict: dict) -> float:
