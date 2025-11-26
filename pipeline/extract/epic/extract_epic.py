@@ -47,7 +47,7 @@ def get_games_data(config) -> list[dict]:
 
 def get_game_title(game_obj: dict) -> str:
     """Returns title from game json object."""
-    return game_obj['title']
+    return game_obj['name']
 
 
 def get_game_description(game_obj: dict) -> str:
