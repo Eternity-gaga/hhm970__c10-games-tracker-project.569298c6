@@ -38,16 +38,14 @@ def format_release_date_dt(game_data: list[list]) -> list[list]:
     return game_data
 
 
-def get_game_id_from_inputted_game(inputted_game: list,
-                                   cursor: connection.cursor) -> RealDictRow:
+def get_game_id_from_inputted_game(inputted_game: list, cursor: connection.
+    cursor) ->RealDictRow:
     """Given a game that has already been inputted into the database, return its
     matched game_id entry in the database."""
     cursor.execute("""SELECT game_id FROM game
-                        WHERE name = %s""", (inputted_game[0],))
-
-    game_id = cursor.fetchone()['game_id']
-
-    return game_id
+                    WHERE name = %s""", (inputted_game[0],))
+    game_id_match = cursor.fetchone()
+    return game_id_match
 
 
 def get_dev_id(input_game: list, cursor: connection.cursor) -> RealDictRow:
