@@ -189,7 +189,7 @@ def handler(event: dict = None, context=None) -> list[list]:
     """Collects the required data for each game and then returns a
     list of lists of this data."""
 
-    return search_pages_last_day()
+    return search_pages_last_day(event.get('query', ''))
 
 
 if __name__ == "__main__":
