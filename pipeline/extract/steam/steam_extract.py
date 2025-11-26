@@ -109,16 +109,15 @@ def get_description(game_soup: BeautifulSoup) -> str:
     return game_soup.find('div', id='game_area_description').text.strip()
 
 
-def get_platform_ids(platform: list) -> list:
-    '''Returns a list of platform IDs given a
-    string of playable platforms.'''
-    id_list = []
-    platform_id_translations = {'Windows': 1, 'macOS': 2, 'Linux': 3}
-    for tag in platform:
-        platform_id = platform_id_translations.get(tag, None)
-        if platform_id is not None:
-            id_list.append(platform_id)
-    return id_list
+def get_platform_ids(platform: list) ->list:
+    """Returns a list of platform IDs given a
+    string of playable platforms."""
+    platform_map = {
+        "Windows": 1,
+        "macOS": 2,
+        "Linux": 3
+    }
+    return [platform_map[p] for p in platform if p in platform_map]
 
 
 def get_each_game_details(game_url: str) -> list:
