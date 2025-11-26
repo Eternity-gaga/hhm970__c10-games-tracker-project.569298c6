@@ -104,9 +104,12 @@ def get_name_price_date(container: BeautifulSoup) -> list:
     return [title, float_price, release_date.strip()]
 
 
-def get_description(game_soup: BeautifulSoup) -> str:
+def get_description(game_soup: BeautifulSoup) ->str:
     """Function to get the description of a game from its URL."""
-    return game_soup.find('div', id='game_area_description').text.strip()
+    description_div = game_soup.find('div', class_='game_description_snippet')
+    if description_div:
+        return description_div.text.strip()
+    return None
 
 
 def get_platform_ids(platform: list) -> list:
