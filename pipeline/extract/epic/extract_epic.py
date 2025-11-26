@@ -86,7 +86,8 @@ def get_price(game_obj: dict) -> float:
 
 def get_release_date(game_obj: dict):
     """Returns release date from game json object."""
-    return str(datetime.fromisoformat(game_obj['releaseDate'][:-5]))
+    """TODO: Implement this function"""
+    return game_obj['releaseDate']
 
 
 def get_platform_ids(game_tags: list[str]) -> list[int]:
