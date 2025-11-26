@@ -91,6 +91,7 @@ def get_pub_id(input_game: list, cursor: connection.cursor) -> RealDictRow:
                         WHERE publisher_name = %s""", (input_game[4],))
 
     publisher_id_match = cursor.fetchone()
+    publisher_id_match = None
 
     return publisher_id_match
 
