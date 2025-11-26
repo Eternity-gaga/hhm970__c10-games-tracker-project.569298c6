@@ -60,8 +60,6 @@ def get_publisher(links: list[BeautifulSoup]) -> str:
     '''Returns a string of the publisher's name,
     given a game soup.'''
     publishers = [t.text for t in links if 'games?publishers=' in t['href']]
-    if len(publishers) > 0:
-        return publishers[0]
     return None
 
 
