@@ -38,7 +38,7 @@ def get_detail_links(game_soup: BeautifulSoup) -> list:
     '''Returns a list of detail link class objects for a given
     game soup.'''
     return game_soup.find_all(
-        'a', class_='details__link')
+        'a', class_='details__link', href=True)
 
 
 def get_game_data_json(game_soup: BeautifulSoup) -> dict:
