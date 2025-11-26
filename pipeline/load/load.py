@@ -50,16 +50,12 @@ def get_game_id_from_inputted_game(inputted_game: list,
     return game_id
 
 
-def get_dev_id(input_game: list, cursor: connection.cursor) -> RealDictRow:
+def get_dev_id(input_game: list, cursor: connection.cursor) ->RealDictRow:
     """Given a game, returns the corresponding developer_id entry if its developer 
     name is in the developer table, and None otherwise."""
-
     cursor.execute("""SELECT developer_id FROM developer
-                        WHERE developer_name = %s""", (input_game[3],))
-
-    developer_id_match = cursor.fetchone()
-
-    return developer_id_match
+                    WHERE developer_name = %s""", (input_game[3],))
+    return cursor.fetchone()
 
 
 def input_game_dev_get_dev_id(input_game: list, conn: connection) -> int:
