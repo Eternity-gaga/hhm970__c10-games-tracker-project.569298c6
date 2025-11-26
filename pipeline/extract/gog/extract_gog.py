@@ -21,10 +21,7 @@ def get_platforms(game_soup: BeautifulSoup) -> list:
 
     filtered_script = [
         t.text.strip() for t in scripts if PLATFORM_TITLE in str(t)][0]
-    script_dict = [l.split(' = ')
-                   for l in filtered_script.split(';')]
     script_dict = [l for l in script_dict if len(l) == 2]
-    script_dict = {l[0].strip(): l[1] for l in script_dict}
     return list(json.loads(script_dict[PLATFORM_TITLE]).keys())
 
 
@@ -76,7 +73,7 @@ def get_price(game_dict: dict) -> float:
     '''Returns the current price of the game as a float.'''
     try:
         return float(game_dict['offers']['price'])
-    except:
+    except KeyError:
         return 0
 
 
