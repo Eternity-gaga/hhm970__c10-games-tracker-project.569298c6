@@ -182,13 +182,15 @@ class StatsRetriever():
             rating = cur.fetchone()['avg_rating']
             return rating
 
-    def top_three_publishers(self) -> list[str]:
+    def top_three_publishers(self) ->list[str]:
         """Returns the top three game publishers of this week."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT p.publisher_name, count(*) AS num_games FROM game as g 
-                        LEFT JOIN publisher AS p ON (g.publisher_id = p.publisher_id) 
-                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s
+            cur.execute("""SELECT p.publisher_name, count(*) AS num_games FROM game as g
+                         LEFT JOIN publisher AS p
+                         ON (g.publisher_id = p.publisher_id)
+                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                         AND g.release_date <= CURRENT_DATE
+                        AND g.website_id IN %s
                         GROUP BY p.publisher_name ORDER BY count(*) DESC LIMIT 3;""", (self.website_ids,))
             publishers = cur.fetchall()
             publisher_list = []
