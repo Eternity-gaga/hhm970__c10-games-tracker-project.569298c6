@@ -17,10 +17,10 @@ class StatsRetriever():
     """This class is responsible for the functionality which allows the user
     to retrieve useful stats about the games database."""
 
-    def __init__(self, config=None, website_id: tuple = (1, 2, 3)) -> None:
+    def __init__(self, config=None, website_id: tuple=(1, 2, 3)) ->None:
         """Initialises DB connection and website IDs."""
-        self.conn = self.get_db_connection(config)
         self.website_ids = website_id
+        self.conn = self.get_db_connection(config)
 
     def get_db_connection(self, config) -> connection:
         """Returns a connection to the database."""
@@ -80,12 +80,6 @@ class StatsRetriever():
             )
             if len(self.website_ids) == 3:
                 chart.save('diagrams/chart_sum.png')
-            elif len(self.website_ids) == 2:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                chart.save(
-                    f'diagrams/chart_{self.website_ids[0]}.png')
 
     def average_price(self) -> int:
         """Returns the average price of the games from the week."""
@@ -117,12 +111,6 @@ class StatsRetriever():
             )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/pie_chart_sum.png')
-            elif len(self.website_ids) == 2:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
-                pie_chart.save(
-                    f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
     def top_five_tags(self) -> list[str]:
         """Returns the top five tags of this weeks games."""
@@ -147,8 +135,8 @@ class StatsRetriever():
             tags = cur.fetchall()
             tags = pd.DataFrame(tags)
             pie_chart = alt.Chart(tags, title='Tag-game ratio').mark_arc().encode(
-                theta="count",
-                color=alt.Color('tag_name', scale=alt.Scale(scheme='set2'))
+                theta="1",
+                color=alt.Color('0', scale=alt.Scale(scheme='set2'))
             )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
@@ -196,15 +184,13 @@ class StatsRetriever():
                 publisher_list.append(publishers[x]['publisher_name'])
             return publisher_list
 
-    def top_three_developers(self) -> list[str]:
+    def top_three_developers(self) ->list[str]:
         """Returns the top three game developers of this week."""
         with self.conn.cursor() as cur:
-            cur.execute("""SELECT d.developer_name, count(*) AS num_games FROM game as g
-                         LEFT JOIN developer AS d
-                         ON (g.developer_id = d.developer_id)
-                         WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                         AND g.release_date <= CURRENT_DATE
-                        AND g.website_id IN %s
+            cur.execute("""SELECT d.developer_name, count(*) AS num_games FROM game as g 
+                        LEFT JOIN developer AS d ON (g.developer_id = d.developer_id) 
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s
                         GROUP BY d.developer_name ORDER BY count(*) DESC LIMIT 3;""", (self.website_ids,))
             developers = cur.fetchall()
             developer_list = []
@@ -346,7 +332,7 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
     canvas_obj.setFillColorRGB(0.6, 0.50, 30.0)
     canvas_obj.drawString(50, 580, 'Top 5 Tags:')
     canvas_obj.setFillColorRGB(0.6, 0.70, 35.0)
-    x = 560
+    x = 540
     for tag in website_stats_retriever.top_five_tags():
         canvas_obj.drawString(50, x, f'- {tag}')
         x -= 20
@@ -382,7 +368,7 @@ def individual_summary(canvas_obj, website_stats_retriever: StatsRetriever, webs
     for developer in website_stats_retriever.top_three_developers():
         canvas_obj.drawString(50, x, f'- {developer}')
         x -= 20
-    canvas_obj.setFillColorRGB(0.6, 0.70, 30.0)
+    canvas_obj.setFillColorRGB(0.6, 0.70, 31.0)
     canvas_obj.drawString(300, 20, f'{canvas_obj.getPageNumber()}')
 
 
