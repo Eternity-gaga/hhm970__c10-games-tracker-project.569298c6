@@ -87,17 +87,15 @@ class StatsRetriever():
                 chart.save(
                     f'diagrams/chart_{self.website_ids[0]}.png')
 
-    def average_price(self) -> int:
+    def average_price(self) ->int:
         """Returns the average price of the games from the week."""
         with self.conn.cursor() as cur:
-            cur.execute(
-                """SELECT ROUND(AVG(CAST(g.price AS numeric)), 2)
-                AS avg_price FROM game AS g
-                WHERE
-                g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
+            cur.execute("""SELECT ROUND(AVG(price)) AS avg_price
+                        FROM game AS g
+                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
+                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
             avg_price = cur.fetchone()['avg_price']
-            return avg_price
+            return avg_price if avg_price is not None else 0
 
     def num_games_per_website(self):
         """Returns a pie chart of the number of games released according to website."""

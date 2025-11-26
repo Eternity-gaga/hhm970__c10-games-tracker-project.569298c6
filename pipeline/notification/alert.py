@@ -24,20 +24,25 @@ STRING_3 = '''\nWe really think you\'ll enjoy these, so give them a go!\n\n
 Speak to you soon,\n\nThe GameScraper Team 🚀'''
 
 
-def send_sns(topic: str, games: list, config) -> None:
-    '''Sends a SNS message to subscribers of a given topic
-    about newly released games.'''
-
-    message = STRING_1+topic+STRING_2+games+STRING_3
-
+def send_sns(topic: str, games: list, config) ->None:
+    """Sends a SNS message to subscribers of a given topic
+    about newly released games."""
+    """TODO: Implement this function"""
     sns = client(
-        "sns", aws_access_key_id=config["AWS_KEY"], aws_secret_access_key=config["AWS_SECRET"])
-    sns.publish(
-        TargetArn=TAG_ARNS[topic],
-        Message=message,
-        Subject=f'New games in {topic}!'
+        'sns',
+        aws_access_key_id=config['AWS_ACCESS_KEY_ID'],
+        aws_secret_access_key=config['AWS_SECRET_ACCESS_KEY'],
+        region_name='eu-west-2'
     )
-    print(f'sent {topic} email')
+    
+    message = STRING_1 + topic + STRING_2 + games + STRING_3
+    topic_arn = TAG_ARNS[topic]
+    
+    sns.publish(
+        TopicArn=topic_arn,
+        Message=message,
+        Subject=f'New {topic} games available!'
+    )
 
 
 def format_games_into_list(games: list) -> list:
