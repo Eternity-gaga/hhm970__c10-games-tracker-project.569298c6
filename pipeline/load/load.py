@@ -197,6 +197,9 @@ def handler(event: list[list[list]] = None, context=None) -> None:
     """Takes in an event (ie. the combined game data) and context, and
     loads the game data into the database."""
 
+    if event is None:
+        return
+
     conn = get_db_connection(ENV)
 
     for game_data in event:
