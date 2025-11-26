@@ -31,7 +31,7 @@ class StatsRetriever():
             password=config["DB_PASSWORD"],
             host=config["DB_HOST"],
             port=config["DB_PORT"],
-            cursor_factory=RealDictCursor
+            cursor_factory=DictCursor
         )
 
     def num_games_unique_released(self):
@@ -177,8 +177,8 @@ class StatsRetriever():
             cur.execute("""SELECT ROUND(AVG(CAST(rating AS numeric)), 2)
                 AS avg_rating
                         FROM game AS g
-                        WHERE g.release_date >= CURRENT_DATE - INTERVAL '7 days'
-                        AND g.release_date <= CURRENT_DATE AND g.website_id IN %s;""", (self.website_ids,))
+                        WHERE g.release_date >= CURRENT_DATE
+                        AND g.release_date <= CURRENT_DATE - INTERVAL '7 days' AND g.website_id IN %s;""", (self.website_ids,))
             rating = cur.fetchone()['avg_rating']
             return rating
 
