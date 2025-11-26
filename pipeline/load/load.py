@@ -15,15 +15,15 @@ from psycopg2.extras import RealDictCursor, RealDictRow
 from psycopg2.extensions import connection
 
 
-def get_db_connection(config) -> connection:
+def get_db_connection(config) ->connection:
     """Returns a connection to the database."""
-
+    """TODO: Implement this function"""
     return connect(
-        dbname=config["DB_NAME"],
-        user=config["DB_USER"],
-        password=config["DB_PASSWORD"],
-        host=config["DB_HOST"],
-        port=config["DB_PORT"],
+        host=config['DB_HOST'],
+        database=config['DB_NAME'],
+        user=config['DB_USER'],
+        password=config['DB_PASSWORD'],
+        port=config['DB_PORT'],
         cursor_factory=RealDictCursor
     )
 
