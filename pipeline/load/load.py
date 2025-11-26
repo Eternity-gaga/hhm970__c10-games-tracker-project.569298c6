@@ -121,19 +121,6 @@ def input_game_into_db(game_data: list[list], conn: connection) -> None:
     the platforms and tags. We convert developer name and publisher name into
     their respective ids."""
 
-    with conn.cursor() as cur:
-        for game in game_data:
-
-            if game[3] is not None:
-                game[3] = input_game_dev_get_dev_id(game, conn)
-            if game[4] is not None:
-                game[4] = input_game_pub_get_pub_id(game, conn)
-
-            cur.execute(
-                """INSERT INTO game (name, description, price, developer_id, 
-                publisher_id, release_date, rating, website_id)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""", (game[:8]))
-
     conn.commit()
 
 
