@@ -120,7 +120,7 @@ class StatsRetriever():
             elif len(self.website_ids) == 2:
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}_{self.website_ids[1]}.png')
-            else:
+            elif len(self.website_ids) == 1:
                 pie_chart.save(
                     f'diagrams/pie_chart_{self.website_ids[0]}.png')
 
@@ -145,11 +145,6 @@ class StatsRetriever():
                         AND g.release_date <= CURRENT_DATE AND g.website_id IN %s) GROUP BY t.tag_name ORDER BY count(*) DESC LIMIT 5;
                         """, (self.website_ids,))
             tags = cur.fetchall()
-            tags = pd.DataFrame(tags)
-            pie_chart = alt.Chart(tags, title='Tag-game ratio').mark_arc().encode(
-                theta="count",
-                color=alt.Color('tag_name', scale=alt.Scale(scheme='set2'))
-            )
             if len(self.website_ids) == 3:
                 pie_chart.save('diagrams/tags_pie_chart_sum.png')
             elif len(self.website_ids) == 2:
@@ -168,8 +163,8 @@ class StatsRetriever():
                         AND g.release_date <= CURRENT_DATE AND g.website_id IN %s)
                         GROUP BY p.platform_name ORDER BY count(*) DESC LIMIT 1;
                         """, (self.website_ids,))
-            platform = cur.fetchone()['platform_name']
-            return platform
+            platform = cur.fetchone()
+            return platform['platform_name']
 
     def average_rating(self) -> float:
         """Returns the average rating of this weeks games."""
