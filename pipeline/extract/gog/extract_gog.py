@@ -137,22 +137,23 @@ def get_game_details(game: BeautifulSoup) -> list:
             get_platform_ids(get_platforms(game_data))]
 
 
-def get_games_from_page(soup: BeautifulSoup) -> list:
-    '''Searches all games released recently, and
+def get_games_from_page(soup: BeautifulSoup) ->list:
+    """Searches all games released recently, and
     returns a list of lists containing details about
-    all the games released in the last 24 hours.'''
+    all the games released in the last 24 hours."""
+    games_list = []
     yesterday = datetime.now() - timedelta(days=1)
-    recently_released = []
+    
     for game in soup:
-        game_data = get_game_details(game)
-        release_date = game_data[5]
-        if release_date > yesterday:
-            game_data[5] = str(game_data[5])
-            recently_released.append(game_data)
-            sleep(1)
-        else:
-            break
-    return recently_released
+        try:
+            game_details = get_game_details(game)
+            release_date = game_details[5]  # Release date is at index 5
+            if release_date > yesterday:
+                games_list.append(game_details)
+        except Exception as e:
+            continue
+            
+    return games_list
 
 
 def search_pages_last_day() -> list:
