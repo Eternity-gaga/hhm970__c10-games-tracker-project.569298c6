@@ -114,7 +114,7 @@ def get_platform_ids(platform: list) -> list:
     string of playable platforms.'''
     id_list = []
     platform_id_translations = {'Windows': 1, 'macOS': 2, 'Linux': 3}
-    for tag in platform:
+    for tag in platform[1:]:
         platform_id = platform_id_translations.get(tag, None)
         if platform_id is not None:
             id_list.append(platform_id)
