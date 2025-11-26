@@ -108,8 +108,10 @@ def get_platform_ids(platform_str: list) -> list:
 
 def get_title(game_soup_small: BeautifulSoup) -> str:
     '''Returns a string of the game's name.'''
-    return game_soup_small.find(
-        'div', class_='product-tile__title')['title']
+    element = game_soup_small.find('div', class_='product-tile__title')
+    if element:
+        return element.get('title', '')
+    return ''
 
 
 def get_description(game_soup: BeautifulSoup) -> str:
